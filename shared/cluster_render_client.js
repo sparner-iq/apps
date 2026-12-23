@@ -578,6 +578,8 @@ class ClusterRender extends EventEmitter {
         const m = { op: 'host', into: into, target: target, x: Math.round(opts.x), y: Math.round(opts.y),
             w: Math.round(opts.w), h: Math.round(opts.h), shown: opts.shown === 0 || opts.shown === false ? 0 : 1 };
         if (isFinite(opts.src_w)) ['src_x', 'src_y', 'src_w', 'src_h'].forEach((k) => { m[k] = Math.round(opts[k]); });
+        /* Sparner: the place for the map's turn card (PROTOCOL.md "The host's turn card"); an older service ignores it */
+        if (opts.card_w) ['card_x', 'card_top', 'card_w', 'card_bottom'].forEach((k) => { if (isFinite(opts[k])) m[k] = Math.round(opts[k]); });
         /* hide (with shown 0): the picture shown nowhere while this client draws on `into`, and its producer sends
          * no frames (PROTOCOL.md "Hidden"). Only to a service with host_hide: an older one would put the picture
          * back on its own target, as with no host at all, so it is sent nothing. */

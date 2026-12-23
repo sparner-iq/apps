@@ -12,22 +12,37 @@ const ERAS = {
     unit02: { name: 'Unit-02', fg: [255, 226, 200], dim: [214, 120, 92], accent: [240, 50, 30], sub: [255, 150, 40], mid: [255, 170, 40], hot: [255, 238, 80], gear: [255, 226, 200] },
 };
 
-// the status word: four characters, its English line, level 0 normal / 1 caution / 2 alert
+// the status word: four characters, its English line ({x} is filled in by eva.js), level 0 normal / 1 caution / 2 alert / 3 good news
 const WORDS = {
+    // what the car is doing
     comfort: { jp: '通常運転', en: 'NORMAL OPERATION', level: 0 },
     sport: { jp: '戦闘配置', en: 'BATTLE STATIONS', level: 0 },
     eco: { jp: '節電運転', en: 'POWER SAVING', level: 0 },
     park: { jp: '出撃準備', en: 'SORTIE STANDBY', level: 0 },
     neutral: { jp: '同期解除', en: 'SYNC RELEASED', level: 0 },
     reverse: { jp: '後方注意', en: 'WATCH BEHIND', level: 1 },
-    cold: { jp: '暖機運転', en: 'ENGINE WARMING UP', level: 0 },
-    fuel: { jp: '活動限界', en: 'ACTIVITY LIMIT: LOW FUEL', level: 1 },
-    hot: { jp: '温度異常', en: 'TEMPERATURE ALERT', level: 2 },
+    boot: { jp: '起動開始', en: 'SYNCHRO START', level: 0 },
+    // the cold start
+    cold: { jp: '暖機運転', en: 'WARMING UP {x}', level: 0 },
+    ready: { jp: '準備完了', en: 'WARM: READY TO DRIVE', level: 3 },
+    coldrev: { jp: '回転注意', en: 'COLD: KEEP UNDER {x}', level: 1 },
+    // the warnings (eva_alerts.js)
+    hot: { jp: '温度異常', en: '{x}', level: 2 },
+    oilp: { jp: '油圧低下', en: 'OIL PRESSURE {x}', level: 2 },
+    rev: { jp: '回転限界', en: 'REV LIMIT', level: 2 },
+    tyre: { jp: '空気圧低', en: 'LOW TYRE {x}', level: 1 },
+    fuel: { jp: '活動限界', en: 'LOW FUEL {x}', level: 1 },
+    volt: { jp: '電圧低下', en: 'BATTERY {x}', level: 1 },
+    boost: { jp: '過給異常', en: 'BOOST {x}', level: 2 },
+    speed: { jp: '速度超過', en: 'OVER {x}', level: 1 },
+    ice: { jp: '路面凍結', en: 'ICE POSSIBLE {x}', level: 1 },
+    intake: { jp: '吸気高温', en: 'HOT INTAKE AIR {x}', level: 1 },
+    rest: { jp: '休憩推奨', en: 'TIME FOR A BREAK', level: 1 },
 };
 
 const CHARS = Array.from(new Set(Object.keys(WORDS).map((k) => WORDS[k].jp).join('').split('')));
-// the engine's glyph atlas holds printable ASCII only: each character is baked under a letter, A.. then a..
-const letterOf = (i) => String.fromCharCode(i < 26 ? 65 + i : 97 + i - 26);
+// the engine's glyph atlas holds printable ASCII only: each character is baked under one, A.. a.. 0.. (64 at most, hud.js _atlasSpaced)
+const letterOf = (i) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,-./:;<=>?@[]^_{|}~'.charAt(i);
 const MAP = {};
 CHARS.forEach((c, i) => { MAP[letterOf(i)] = c; });
 

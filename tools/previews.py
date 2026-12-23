@@ -10,7 +10,7 @@ zlib-deflated RGBA rows (opaque). The build packs hud/ into hud.pack; previews.j
     uv run -q --with pillow python -I tools/previews.py cluster_themes 8078
     ... idrive_hud_widgets 8079
 
-The bench's settings are put back afterwards. The raw shots are kept in ../design/previews-src/<app>/.
+Needs Node with Playwright. The bench's settings are put back afterwards. The raw shots are kept in ../design/previews-src/<app>/.
 """
 import base64
 import json
@@ -24,7 +24,6 @@ import zlib
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')   # another Chrome: CHROME=...
 SKIP = {'off', 'grid', 'mapcal', 'wincal'}           # calibration layouts get no picture
 # the values every picture shows: 3rd gear at 4200 rpm, 61 mph, warm engine, a little boost, braking into a left turn
 SIGNALS = {'rpm': 4200, 'speed': 98, 'gear': 3, 'oil': 95, 'coolant': 90, 'boost': 1.1, 'torque': 290,
@@ -46,24 +45,27 @@ def post(port, path, body):
     urllib.request.urlopen(req, timeout=5).read()
 
 
+SHOT = """const { chromium } = require('playwright');
+const [url, w, h, out] = process.argv.slice(1);
+(async () => {
+    const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    const p = await b.newPage({ viewport: { width: +w, height: +h } });
+    await p.goto(url, { waitUntil: 'commit' });
+    await p.waitForTimeout(4000);
+    await p.screenshot({ path: out });
+    await b.close();
+})().catch((e) => { console.error(String(e)); process.exit(1); });"""
+
+
 def shot(port, size, out):
-    # headless Chrome sometimes hangs on a cluster page (Nov 7 2026: twice in one run), and once shot GT3 before
-    # anything had drawn (a black 1 KB picture); three tries, 60 s each, and a picture with almost nothing lit is a miss
+    # in real time: the themes never stand still, so Chrome's --virtual-time-budget doesn't get to its end
     for attempt in range(3):
         if os.path.exists(out):
             os.remove(out)           # a stale file would look like success
-        try:
-            subprocess.run([CHROME, '--headless=new', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-                            '--virtual-time-budget=12000', '--hide-scrollbars', '--window-size=%d,%d' % size,
-                            '--screenshot=' + out, 'http://localhost:%d/?only=1&backdrop=0&clean=1&car=0' % port],
-                           check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-            lit = sum(Image.open(out).convert('L').point(lambda v: 255 if v > 40 else 0).histogram()[255:])
-            if lit >= 400:
-                return
-            print('  (picture came out blank, try %d of 3)' % (attempt + 1), flush=True)
-        except subprocess.TimeoutExpired:
-            subprocess.run(['pkill', '-f', '--screenshot=' + out], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            print('  (Chrome hung, try %d of 3)' % (attempt + 1), flush=True)
+        subprocess.run(['node', '-e', SHOT, 'http://localhost:%d/?only=1&backdrop=0&clean=1&car=0' % port, str(size[0]), str(size[1]), out], timeout=60)
+        if os.path.exists(out) and sum(Image.open(out).convert('L').point(lambda v: 255 if v > 40 else 0).histogram()[255:]) >= 400:
+            return
+        print('  (no good picture, try %d of 3)' % (attempt + 1), flush=True)
     raise SystemExit('no good picture in three tries: ' + out)
 
 

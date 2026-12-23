@@ -228,8 +228,10 @@ class Page {
             const p = this.hud.placeInfo();
             return (p.x || p.y ? 'moved' : 'centred') + ' · ' + Math.round(p.scale * 100) + ' %';
         }
+        if (id === 'map' && this.cfg.map) return this.get('mapInTheme') ? 'phone map · on' : this.get('bmwMap') ? 'BMW map · on' : 'off';
         if (id === 'map') return this.get('mapInTheme') ? 'Waze map · on' : 'Waze map · off';
         if (id === 'badge') return badges.text(this.get('badge'), this.get('badgeBMW') === true) || 'none';
+        if (id === 'alerts' && this.cfg.alerts) { const n = this.cfg.alerts.ROWS.filter((q) => this.get(this.cfg.alerts.keyOf(q)) === true).length; return n ? n + ' warning' + (n > 1 ? 's' : '') + ' on' : 'warnings off'; }
         if (id === 'alerts') { const n = WARN_KEYS.filter((k) => this.get(k) > 0).length; return n ? n + ' warning' + (n > 1 ? 's' : '') + ' on' : 'warnings off'; }
         if (id === 'gmeter') return this.optLabel('gRange', this.get('gRange')) + ' · trail ' + this.optLabel('gTrail', this.get('gTrail')).toLowerCase();
         if (id === 'colours') return this.valueText('hudTheme').replace(/ \(.*\)$/, '');
@@ -465,16 +467,22 @@ class Page {
     mapTab(cv) {
         label(cv, CX, 70, 'Navigation map on the cluster');
         let y = 84;
-        const w = CW * 0.6;
-        y = this.toggleRow(cv, CX, y, w, 'Show Waze map inside the theme', 'mapInTheme');
+        const w = CW * 0.6, own = this.cfg.map;      // cfg.map: { phone, bmw (the rows' names), notes }
+        y = this.toggleRow(cv, CX, y, w, own ? own.phone : 'Show Waze map inside the theme', 'mapInTheme');
         // live state from waze.js: the map showing, waiting, the Waze app busy, Waze on Cluster missing
         const info = this.hud.waze ? this.hud.waze.info() : { text: 'Not available in this app', up: false, ok: false };
         let text = info.text;
-        if (this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map version';
+        if (!own && this.get('mapInTheme') && !this.hud.mapLayout && this.hud.activeName !== 'off') text = 'This theme has no map version';
+        if (own) text = text.replace(/Waze on Cluster/g, 'Maps on cluster').replace(/Waze's/g, 'The phone\'s').replace(/Waze/g, 'Maps on cluster');
         glass(cv, CX, y, w, 46, false);
         cv.circle(CX + 26, y + 23, 7, info.up ? C.live : info.ok ? C.dim : '#e0a340');
         cv.text(text, CX + 46, y + 30, 18, info.up ? C.live : C.text, { literal: true });
         y += 54;
+        if (own) {
+            y = this.toggleRow(cv, CX, y, w, own.bmw, 'bmwMap');
+            note(cv, CX, y + 26, own.notes);
+            return;
+        }
         note(cv, CX, y + 26, [
             'On: Apex opens a window in its tach, Aero one in the middle, and Waze on Cluster draws its map there, above',
             'BMW\'s own map view, so nothing shows twice. When the map goes away the theme fills back in.',
@@ -517,7 +525,46 @@ class Page {
 
     /* ---------- Alerts (both) ---------- */
     /** Warning limits (the readout flashes red over one) and the shift-light test. */
+    /** cfg.alerts (shared/eva_alerts.js): each warning with its own switch and limit, the cold start first, and a test. */
+    warnTab(cv) {
+        const A1 = this.cfg.alerts, colW = (CW - 24) / 2, h = 46, pitch = 52;
+        label(cv, CX, 70, 'Warnings and the cold start');
+        const rows = [{ name: 'Cold start, ready at', on: 'warmUp', limit: 'readyAt' }, { name: 'Rev limit while cold', limit: 'coldRpm' }]
+            .concat(A1.ROWS.map((q) => ({ name: q.name, on: A1.keyOf(q), limit: q.limit })));
+        const per = Math.ceil(rows.length / 2);
+        rows.forEach((q, i) => {
+            const x = CX + (i < per ? 0 : colW + 24), y = 84 + (i % per) * pitch, on = q.on ? this.get(q.on) === true : this.get('warmUp') === true;
+            const base = this.rowBox(cv, x, y, colW, q.name, h);
+            if (q.limit) {
+                const steps = this.item(q.limit).steps, k = steps.indexOf(this.get(q.limit)), ax = x + colW - 322;
+                stepBtn(cv, ax, y + 4, '-', k > 0, () => this.set(q.limit, steps[k - 1]), 'dn:' + q.limit);
+                cv.text(this.limitText(q.limit), ax + 105, base, 18, on ? C.blueHi : C.dim, { align: 'center', font: 'bold', literal: true });
+                stepBtn(cv, ax + 162, y + 4, '+', k < steps.length - 1, () => this.set(q.limit, steps[k + 1]), 'up:' + q.limit);
+            }
+            if (!q.on) return;
+            const tx = x + colW - 84, ty = y + h / 2 - 16;
+            cv.roundRect(tx, ty, 66, 32, 16, on ? C.blue : '#ffffff1f');
+            cv.circle(on ? tx + 50 : tx + 16, ty + 16, 12, on ? '#ffffff' : '#c9d1dc');
+            cv.target(x + colW - 100, y, 100, h, () => this.set(q.on, !on), 'set:' + q.on, 14);
+        });
+        const testing = A1.testing(this.hud), d = this.hud.car.data(), moving = !d.demo && d.speed > 3;
+        const text = testing ? 'Showing them' : moving ? 'Stop the car to test' : 'Show each warning', w = cv.textWidth(text, 16, { font: 'bold', literal: true }) + 40;
+        const by = 84 + per * pitch + 4, live = !testing && !moving;
+        cv.roundRect(CX, by, w, 36, 18, live ? C.blue : '#ffffff12');
+        cv.text(text, CX + w / 2, by + 24, 16, live ? '#ffffff' : C.dim, { align: 'center', font: 'bold', literal: true });
+        if (live) cv.target(CX, by, w, 36, () => { A1.test(this.hud); this.kick(); }, 'test:warnings', 18);
+        note(cv, CX + w + 24, by + 25, ['A reading your car does not send never warns.']);
+    }
+    limitText(k) {
+        const v = this.get(k), us = (q) => sensors.imperial((x) => this.get(x), q);
+        if (/^(warnOil|warnCoolant|warnIntake|readyAt|iceAt)$/.test(k)) return us('temp') ? Math.round(v * 9 / 5 + 32) + ' °F' : v + ' °C';
+        if (/^(warnBoost|warnOilP|tyreAt)$/.test(k)) return us('pressure') ? Math.round(v * 14.5038) + ' psi' : v.toFixed(1) + ' bar';
+        if (k === 'speedAt') return us('speed') ? Math.round(v * 0.621371) + ' mph' : v + ' km/h';
+        return k === 'voltAt' ? v.toFixed(1) + ' V' : k === 'fuelAt' ? v + ' %' : v + ' rpm';
+    }
+
     alertsTab(cv) {
+        if (this.cfg.alerts) { this.warnTab(cv); return; }
         label(cv, CX, 70, 'Warnings · the readout flashes red past its limit');
         let y = 84;
         // an app without shift lights (cfg.shiftLights false: Cluster Themes' own themes have none) shows the warnings alone

@@ -11,6 +11,7 @@
 const mgu = require('./kit/mgu');
 const HudApp = require('./hud');
 const Page = require('./page');
+const alerts = require('./eva_alerts');
 
 const fs = require('fs');
 const path = require('path');
@@ -63,9 +64,20 @@ mgu.run({
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
             look: { name: 'Themes', style: 'hero', tags: { magi: 'orange · command centre', unit01: 'purple · neon green', unit00: 'blue · white', unit02: 'red · amber' } },
-            tabs: ['look', 'alerts', 'settings'],
+            tabs: ['look', 'map', 'alerts', 'settings'],
+            alerts,
+            map: {
+                phone: 'Phone map in the rev counter',
+                bmw: 'BMW\'s own map in the rev counter',
+                notes: [
+                    'Phone map: the CarPlay or Android Auto map of Maps on cluster (robertnisipeanu/idrive-apps, 0.14.5 or newer)',
+                    'shows inside the rev counter while the phone sends it. The gear moves to its foot. Maps on cluster\'s turn card',
+                    'needs version 0.20.0.',
+                    'BMW\'s own map: set the cluster\'s central display area to Map view first.',
+                ],
+            },
             smartTemps: false,
-            settings: ['wordMotion', 'revMax', 'redline', 'shiftLight', 'shiftBefore', 'coldGuard', 'units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'tachResponse', 'gearSource', 'readingsCheck', 'keepStrip', 'demo'],
+            settings: ['splash', 'fx', 'wordMotion', 'panelPage', 'revMax', 'redline', 'shiftLight', 'shiftBefore', 'coldGuard', 'units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'tachResponse', 'gearSource', 'readingsCheck', 'keepStrip', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
         }).start();

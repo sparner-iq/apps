@@ -282,6 +282,7 @@
   }
   // a rough stand-in for BMW's own cluster: two angular gauges and the map window (416,120 1088x480, from the car photo of Nov 4)
   function drawStockCluster() {
+    if (/[?&]map=1/.test(location.search)) { drawMap(); return; }
     ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, VW, VH);
     ctx.fillStyle = '#1d3b5c'; ctx.fillRect(416, 120, 1088, 480);
     ctx.strokeStyle = '#2c5a8a'; ctx.lineWidth = 3;
@@ -299,6 +300,20 @@
     // the street, the drive mode, the gear letter, outside temperature. It sits UNDER our layers: a theme drawn over it hides it.
     ctx.fillStyle = 'rgba(235,238,242,.8)'; ctx.font = '30px sans-serif';
     [['138 mi', 180], ['4:24 pm', 355], ['Main St', 860], ['COMFORT', 1180], ['P', 1372], ['+54 \u00b0F', 1475]].forEach(([t, x]) => ctx.fillText(t, x, 700));
+  }
+
+  // ?map=1 (with backdrop=1): a made-up road map where Maps on cluster's 1088x480 picture shows, instead of the stock cluster
+  function drawMap() {
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, VW, VH);
+    ctx.save(); ctx.beginPath(); ctx.rect(700, 60, 520, 540); ctx.clip();
+    ctx.fillStyle = '#141c26'; ctx.fillRect(700, 60, 520, 540);
+    ctx.fillStyle = '#16301f'; ctx.fillRect(1010, 150, 150, 120); ctx.fillStyle = '#12324a'; ctx.beginPath(); ctx.ellipse(800, 480, 90, 60, .5, 0, 7); ctx.fill();
+    const line = (w, c, pts) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineJoin = ctx.lineCap = 'round'; ctx.beginPath(); pts.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); };
+    for (let i = 0; i < 7; i++) { line(5, '#33414f', [[690, 110 + i * 78], [1230, 70 + i * 82]]); line(5, '#33414f', [[720 + i * 84, 50], [700 + i * 88, 610]]); }
+    line(15, '#55677a', [[690, 420], [900, 300], [1230, 260]]);
+    line(13, '#3d9bff', [[958, 610], [960, 336], [958, 283], [1060, 272], [1064, 120]]);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(960, 314); ctx.lineTo(979, 358); ctx.lineTo(960, 348); ctx.lineTo(941, 358); ctx.closePath(); ctx.fill();
+    ctx.restore();
   }
 
   // ?clean=1: no outlines, for screenshots

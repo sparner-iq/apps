@@ -2,7 +2,7 @@
   "id": "sparner_cluster_themes",
   "title": "Sparner Cluster Themes",
   "description": "Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work)",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "SPCT",
@@ -41,6 +41,7 @@
     "license.js",
     "bc_button.js",
     "eva.js",
+    "eva_alerts.js",
     "eva_words.js",
     "eva_shaders.js"
   ],
@@ -112,6 +113,11 @@
     "de.bmw.infrastructure.VehicleCondition": {
       "VehicleCondition": "s",
       "_optional": "the car switching off: no new layer while it does (cluster-render's switch-off guard)"
+    },
+    "de.bmw.body.Light": {
+      "IndicatorSteeringColumn": "rs",
+      "IndicatorSteeringColumnComplete": "rs",
+      "_optional": "the BC button on the left stalk turns the right panel's page"
     }
   },
   "screens": [
@@ -261,6 +267,60 @@
           "Still"
         ]
       ]
+    },
+    {
+      "key": "splash",
+      "label": "Sparner start screen",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "fx",
+      "label": "Effects",
+      "type": "choice",
+      "default": "full",
+      "options": [
+        [
+          "full",
+          "Full (waves, glow, start animation)"
+        ],
+        [
+          "calm",
+          "Calm"
+        ]
+      ]
+    },
+    {
+      "key": "panelPage",
+      "label": "Right panel starts on",
+      "type": "choice",
+      "default": "0",
+      "options": [
+        [
+          "0",
+          "Oil, water, boost"
+        ],
+        [
+          "1",
+          "Intake, oil pressure, battery"
+        ],
+        [
+          "2",
+          "G forces, 0-100 time"
+        ]
+      ]
+    },
+    {
+      "key": "mapInTheme",
+      "label": "Phone map in the rev counter (Maps on cluster)",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "bmwMap",
+      "label": "BMW's own map in the rev counter",
+      "type": "bool",
+      "default": false
     },
     {
       "key": "revMax",
@@ -668,13 +728,121 @@
       ]
     },
     {
+      "key": "warmUp",
+      "label": "Cold start monitor",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "readyAt",
+      "label": "Ready to drive at",
+      "type": "number",
+      "unit": "°C",
+      "default": 80,
+      "steps": [
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90
+      ]
+    },
+    {
+      "key": "coldRpm",
+      "label": "Rev limit while cold",
+      "type": "number",
+      "unit": "rpm",
+      "default": 3500,
+      "steps": [
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500
+      ]
+    },
+    {
+      "key": "al_oil",
+      "label": "Oil temperature warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_coolant",
+      "label": "Coolant temperature warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_oilp",
+      "label": "Oil pressure warning on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "al_rev",
+      "label": "Rev limit warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_boost",
+      "label": "Overboost warning on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "al_tyre",
+      "label": "Low tyre pressure warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_volt",
+      "label": "Low battery voltage warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_fuel",
+      "label": "Low fuel warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_speed",
+      "label": "Speed warning on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "al_ice",
+      "label": "Ice warning on",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "al_intake",
+      "label": "Hot intake air warning on",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "al_rest",
+      "label": "Break reminder on",
+      "type": "bool",
+      "default": true
+    },
+    {
       "key": "warnOil",
       "label": "Oil temperature warning",
       "type": "number",
       "unit": "°C",
       "default": 130,
       "steps": [
-        0,
         110,
         115,
         120,
@@ -693,7 +861,6 @@
       "unit": "°C",
       "default": 115,
       "steps": [
-        0,
         100,
         105,
         110,
@@ -707,16 +874,154 @@
       "label": "Boost warning",
       "type": "number",
       "unit": "bar",
-      "default": 0,
+      "default": 1.6,
       "steps": [
-        0,
         0.8,
         1.0,
         1.2,
         1.4,
         1.6,
         1.8,
-        2.0
+        2.0,
+        2.2
+      ]
+    },
+    {
+      "key": "warnOilP",
+      "label": "Oil pressure warning under",
+      "type": "number",
+      "unit": "bar",
+      "default": 0.8,
+      "steps": [
+        0.5,
+        0.6,
+        0.7,
+        0.8,
+        0.9,
+        1.0,
+        1.2,
+        1.5
+      ]
+    },
+    {
+      "key": "warnIntake",
+      "label": "Intake air warning",
+      "type": "number",
+      "unit": "°C",
+      "default": 70,
+      "steps": [
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        90
+      ]
+    },
+    {
+      "key": "tyreAt",
+      "label": "Tyre pressure warning under",
+      "type": "number",
+      "unit": "bar",
+      "default": 1.9,
+      "steps": [
+        1.5,
+        1.6,
+        1.7,
+        1.8,
+        1.9,
+        2.0,
+        2.1,
+        2.2,
+        2.3,
+        2.4,
+        2.5,
+        2.6,
+        2.7,
+        2.8
+      ]
+    },
+    {
+      "key": "voltAt",
+      "label": "Battery warning under",
+      "type": "number",
+      "unit": "V",
+      "default": 11.8,
+      "steps": [
+        11.0,
+        11.1,
+        11.2,
+        11.3,
+        11.4,
+        11.5,
+        11.6,
+        11.7,
+        11.8,
+        11.9,
+        12.0,
+        12.1,
+        12.2,
+        12.3,
+        12.4,
+        12.5,
+        12.6
+      ]
+    },
+    {
+      "key": "fuelAt",
+      "label": "Fuel warning under",
+      "type": "number",
+      "unit": "%",
+      "default": 10,
+      "steps": [
+        5,
+        8,
+        10,
+        12,
+        15,
+        20,
+        25
+      ]
+    },
+    {
+      "key": "speedAt",
+      "label": "Speed warning over",
+      "type": "number",
+      "unit": "km/h",
+      "default": 120,
+      "steps": [
+        50,
+        60,
+        70,
+        80,
+        90,
+        100,
+        110,
+        120,
+        130,
+        140,
+        150,
+        160,
+        180,
+        200,
+        220,
+        250
+      ]
+    },
+    {
+      "key": "iceAt",
+      "label": "Ice warning at",
+      "type": "number",
+      "unit": "°C",
+      "default": 3,
+      "steps": [
+        1,
+        2,
+        3,
+        4,
+        5
       ]
     },
     {
@@ -727,7 +1032,7 @@
       "options": [
         [
           "shift",
-          "Predictive with gear shifts (the revs move as the gear changes)"
+          "Predictive with gear shifts"
         ],
         [
           "predict",
@@ -1037,7 +1342,29 @@
             "note": "MITTELW_ZYLIND_ZWSPAET_KR knock control retard, mean, deg"
           }
         ]
-      }
+      },
+      "volt": [
+        {
+          "did": "F442",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.001,
+          "offset": 0,
+          "min": 6,
+          "max": 18,
+          "note": "OBD PID 0x42 control module voltage, mV"
+        },
+        {
+          "obd": "42",
+          "bytes": 2,
+          "at": 0,
+          "factor": 0.001,
+          "offset": 0,
+          "min": 6,
+          "max": 18,
+          "note": "OBD service 01 PID 0x42 (same as F442)"
+        }
+      ]
     },
     "tankLitres": 65,
     "engine": {

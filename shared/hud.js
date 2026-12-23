@@ -707,6 +707,7 @@ class HudApp {
         this.intakeDme = null; this.intakeDmeAt = 0;  // C, intake air from the engine unit (config.dme.intake)
         this.needsIntake = false;        // a shown widget uses the intake temperature
         this.oilPDme = null; this.oilPDmeAt = 0;  // bar above the outside air, oil pressure from the engine unit (config.dme.oilP)
+        this.voltDme = null; this.voltDmeAt = 0; this.needsVolt = false;   // V, the 12 V system from the engine unit (config.dme.volt)
         this.needsOilP = false;          // a shown widget uses the oil pressure
         this.layoutPicks = {};           // the layout's "picks": what a bar with "pick" shows per setting value
         this.hvSoc = null; this.hvSocAt = 0;  // %, a plug-in hybrid's battery charge (HV_SOC)
@@ -811,8 +812,9 @@ class HudApp {
         ctx.settings.onChange((key) => {
             // a theme or layout picked anywhere (the page asks first, the kit's All settings list doesn't): no longer stepping aside
             if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
+            if (key === 'splash') eva.restart(this);                 // turned on: shown at once
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
-            else if (LIVE_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { x.last = null; });
+            else if (LIVE_KEYS.indexOf(key) >= 0 || eva.live(key)) this.widgets.forEach((x) => { x.last = null; });
             else if (LOOK_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { if (!x.sheet && (/^[clgar]dash$/.test(x.w.type) || x.w.type === 'gibase' || x.w.type === 'robase')) this._dashLook(x); });
             else if (key !== 'demo') {
                 let soft = false;
@@ -950,6 +952,9 @@ class HudApp {
         // "mapHere": not saved, the map is up and this layout has a window for it now (a window with "holeIf" may be off)
         if (key === 'mapHere') return !!this.mapLayout && this.setting('mapUp');
         // "bcAlt": not saved, flipped by the BC button on the left stalk (the layout's other view, Pista's now playing)
+        // "ringMap": not saved, a map shows in the layout's window: the phone's, or BMW's own under our layers ("bmwMap")
+        if (key === 'splashDue') return eva.splashDue(this);         // not saved: the start screen is still to come (eva.js)
+        if (key === 'ringMap') return this.setting('mapUp') || this.ctx.settings.get('bmwMap') === true;
         if (key === 'bcAlt') return this.bcAlt === true;
         if (key === 'bc2') return this.bcView === 2;
         if (key === 'bc3') return this.bcView === 3;
@@ -1243,6 +1248,7 @@ class HudApp {
             const ax = Array.isArray(w.holeAim) ? w.holeAim[0] : 0.5, ay = Array.isArray(w.holeAim) ? w.holeAim[1] : 0.5;
             let sw = Math.min(MW / 2 / Math.max(ax, 1 - ax), MH / 2 / Math.max(ay, 1 - ay) * a), sh = sw / a;
             m = { x: h[0], y: h[1], w: h[2], h: h[3], src_x: MW / 2 - ax * sw, src_y: MH / 2 - ay * sh, src_w: sw, src_h: sh };
+            if (w.card) Object.assign(m, { card_x: w.card.x, card_top: w.card.top, card_w: w.card.w, card_bottom: w.card.bottom });   // the turn card's place
         }
         // not wanted in the theme (the setting off, or a theme without a map window) while our layers cover the cluster:
         // a hidden host (cluster-render 0.8.14+), so Waze's map is shown nowhere and sends no frames. Without it the map
@@ -1371,7 +1377,7 @@ class HudApp {
         const hasIntake = !!(dme && Array.isArray(dme.intake) && dme.intake.length);
         const hasOilP = !!(dme && Array.isArray(dme.oilP) && dme.oilP.length);
         let rd = null, busy = false, baro = 101.3, baroAt = 0, intakeAsk = 0, oilAsk = 0, oilMiss = 0, hvAsk = 0, hvMiss = 0, fuelAsk = 0, fuelMiss = 0;
-        let tuneAsk = 0, tuneLink = null;
+        let voltAsk = 0, voltMiss = 0, tuneAsk = 0, tuneLink = null;
         const tunePick = {}, tuneTry = {};      // per Tuning value: the candidate that answers; when the next one was tried
         try {
             // the kit's read-only link: anything but a read (22 / OBD 01) is refused before it leaves the head unit.
@@ -1391,10 +1397,11 @@ class HudApp {
             // oil pressure: twice a second; after 3 misses (an engine unit without these identifiers) once every 30 s
             const wantOilP = hasOilP && this.needsOilP && now - oilAsk >= (oilMiss >= 3 ? 30000 : 500);
             const wantHv = this.needsHv && now - hvAsk >= (hvMiss >= 3 ? HV_RETRY_MS : HV_EVERY_MS);
+            const wantVolt = !!(dme && Array.isArray(dme.volt)) && this.needsVolt && now - voltAsk >= (voltMiss >= 3 ? 60000 : 3000);
             const wantFuel = this.needsFuel && now - fuelAsk >= (fuelMiss >= 3 ? FUEL_RETRY_MS : FUEL_EVERY_MS);
             // Vetro's Tuning tiles: lambda, its target, the rail pressure, timing and knock retard, about 3 times a second
             const wantTune = !!(dme && dme.tune) && this.needsTune && now - tuneAsk >= 250;
-            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantOilP && !wantHv && !wantFuel && !wantTune)) return;
+            if (busy || this.car.data().demo || (!wantBoost && !wantIntake && !wantOilP && !wantHv && !wantFuel && !wantTune && !wantVolt)) return;
             busy = true;
             (async () => {
                 if (wantFuel) {
@@ -1406,6 +1413,12 @@ class HudApp {
                     } else if (++fuelMiss === 3) {
                         this.log.info('fuel level: the engine unit gives no OBD 2F (' + ((rd.raws[rd.key(FUEL_OBD)] || {}).why || '?') + '); litres / tank size, asked again every 5 min');
                     }
+                }
+                if (wantVolt) {
+                    voltAsk = now;
+                    const v = await rd.value('volt', dme.volt);
+                    if (isNum(v)) { this.voltDme = v; this.voltDmeAt = Date.now(); voltMiss = 0; }
+                    else if (++voltMiss === 3) this.log.info('battery voltage: the engine unit gives none; asked once a minute');
                 }
                 if (wantHv) {
                     hvAsk = now;
@@ -1572,6 +1585,16 @@ class HudApp {
         return a;
     }
 
+    /** A widget with a layer of its own goes, with its mask, while the rest of the layout stays (the start screen, eva.js). */
+    _dropWidget(x) {
+        this.widgets.delete(x.w.id);
+        this.shownW = (this.shownW || []).filter((w) => w.id !== x.w.id);
+        this.placed = this.placed.filter((p) => p.c !== x.c || p.ref !== x.ref);
+        this.layerStates.delete(x.ci + ':' + x.ref);
+        x.c.drop(x.ref);
+        if (x.mask) { x.c.drop(x.mask.ref); this.atlases.forEach((a, k) => { if (a === x.mask) this.atlases.delete(k); }); }
+    }
+
     _atlasBytes() {
         let n = 0;
         this.atlases.forEach((a) => { n += a.bytes; });
@@ -1667,7 +1690,7 @@ class HudApp {
     }
     /** The vehicle state changed: drop at switch-off, build again once it is back to normal. */
     _vehicleState() {
-        if (this.vstate.drop()) this._rebuild();
+        if (this.vstate.drop()) { eva.restart(this); this._rebuild(); }
         else if (!this.vstate.hold() && (this.vehHeld || this.vehPending)) this._rebuild();
         else this._status();
     }
@@ -2614,8 +2637,8 @@ class HudApp {
         this._wazeWant();
         const bcUses = (k) => layout.widgets.some((w) => (typeof w.showWhen === 'string' && w.showWhen.indexOf(k) >= 0)
             || (w.alt && JSON.stringify(w.alt).indexOf(k) >= 0));
-        this.bcLayout = bcUses('bcAlt');
-        let views = this.bcLayout && bcUses('bc2') ? 3 : 2;
+        this.bcLayout = bcUses('bcAlt') || layout.bcPages > 1;       // "bcPages": the BC button only turns pages (eva.js)
+        let views = layout.bcPages > 1 ? layout.bcPages : this.bcLayout && bcUses('bc2') ? 3 : 2;
         // a fourth view, "bc3", only while the layout's "bc3If" bool setting is on (Corsa: HV charge and range, "vetroHv")
         if (views === 3 && bcUses('bc3') && (!layout.bc3If || this.setting(layout.bc3If) === true)) views = 4;
         if (!this.bcLayout || views !== this.bcViews || this.bcView >= views) { this.bcAlt = false; this.bcView = 0; }   // a press in another theme doesn't carry over
@@ -3639,7 +3662,7 @@ class HudApp {
 
     /** A widget's map hole in layer px, inset by "holeInset" (6) a side, while "holeWhen" is on; else no hole. */
     _hole(w) {
-        const on = (w.holeWhen === true || (w.holeWhen && this.setting(w.holeWhen) === true)) && !(w.holeIf && !this._toggleOn(w.holeIf))   // true: always cut; "holeIf": only while that setting allows
+        const on = (w.holeWhen === true || (w.holeWhen && this.setting(w.holeWhen) === true) || (w.holeAlso && this.setting(w.holeAlso) === true)) && !(w.holeIf && !this._toggleOn(w.holeIf))   // true: always cut; "holeIf": only while that setting allows
             && !(w.holeBc && this.bcView);      // "holeBc": closed in the BC button's other views (Cinque's map: HV charge, now playing)
         const h = w.hole && on ? w.hole : null;
         if (!h) return [0, 0, 0, 0];
@@ -3942,6 +3965,8 @@ class HudApp {
         if (sw === '!bc3') return this.bcView !== 3;
         if (sw === 'media') return this._mediaOn();
         if (sw === '!media') return !this._mediaOn();
+        if (sw === 'ringMap') return this.setting('ringMap') === true;
+        if (sw === '!ringMap') return this.setting('ringMap') !== true;
         if (sw === 'mapUp') return this.setting('mapUp') === true;
         if (sw === '!mapUp') return this.setting('mapUp') !== true;
         return true;
@@ -4036,7 +4061,7 @@ class HudApp {
 
     _tachUniform(x) {
         const w = x.w, rpm = this._raw('rpm'), f = (max) => (isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / max)) * 2000) / 2000 : 0);
-        if (w.type === 'evtach') return eva.tachUniform(this, x);
+        if (w.type === 'evtach' || w.type === 'evsplash') return eva.tachUniform(this, x);
         if (w.type === 'cdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(T[6] * 1000)]]; }
         if (w.type === 'ldash') { const A = w.arc; return ['u_arcA', [A[4], A[5], A[6], f(A[7] * 1000)]]; }
         if (w.type === 'adash') { const Sc = w.scale; return ['u_scale', [Sc[0] - w.x, Sc[1] - w.x, Sc[2], f(Sc[2] * 1000)]]; }

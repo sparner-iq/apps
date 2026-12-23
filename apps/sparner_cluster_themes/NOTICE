@@ -16,9 +16,12 @@ logos or fonts from the series are included; all graphics here are our own drawi
 
 3. cluster_render_client.js: Mozilla Public License 2.0, Copyright (C) 2026 Robert Nisipeanu.
    From https://github.com/robertnisipeanu/idrive-apps, as bimmer-lab/apps ships it. https://mozilla.org/MPL/2.0/
+   Changed by Sparner: host() also passes the place of the turn card (marked in the file).
 
 4. Pre-rendered glyphs of Noto Serif JP (Google), Barlow Condensed (The Barlow Project Authors) and DSEG7 Classic
    (keshikan, Reserved Font Name "DSEG"), all under the SIL Open Font License 1.1, reproduced below.
+
+5. The Sparner name and logo (hud/pics/splash.json, tools/logo/) belong to Sparner and are not covered by the MIT licence.
 
 The idea of an Evangelion-style BMW display came from leochao1212/eva-hud (DukeAPenguin's idrive7-EVAHUD). The design
 here is our own and none of its theme code, artwork or fonts are used.

@@ -31,7 +31,7 @@ LOWER = 'abcdefghijklmnopqrstuvwxyz'
 # holds nothing else. NotoSerifJP-Eva.ttf is Noto Serif JP at its heaviest, cut to the characters used here:
 # run with --subset NotoSerifJP[wght].ttf (Google Fonts, SIL OFL) after adding a character.
 import subprocess
-JP_LABELS = '速度内部電源活動限界油温水増圧現在時刻外気シンクロ率 '
+JP_LABELS = '速度内部電源活動限界油温水増圧現在時刻外気シンクロ率吸出力ルト空平均走行旋回加計減 '
 WORD_MAP = json.loads(subprocess.check_output(['node', os.path.join(HERE, '..', 'shared', 'eva_words.js')]))['map']
 JP = 'NotoSerifJP-Eva.ttf'
 EVA_FONTS = [
@@ -40,9 +40,9 @@ EVA_FONTS = [
     ('ev_jp', JP, 27, JP_LABELS),
     ('ev_speed', 'BarlowCondensed-Bold.ttf', 190, DIGITS + '-'),
     ('ev_range', 'DSEG7Classic-Bold.ttf', 62, DIGITS + '-'),
-    ('ev_val', 'BarlowCondensed-Bold.ttf', 50, DIGITS + '.-+:'),
+    ('ev_val', 'BarlowCondensed-Bold.ttf', 50, DIGITS + '.-+:PRN'),
     ('ev_num', 'BarlowCondensed-Bold.ttf', 32, DIGITS),
-    ('ev_lab', 'BarlowCondensed-SemiBold.ttf', 25, UPPER + DIGITS + ' :%/.-\u00b0'),
+    ('ev_lab', 'BarlowCondensed-SemiBold.ttf', 25, UPPER + DIGITS + ' :%/.,-\u00b0'),
 ]
 FONTS = {'sparner_cluster_themes': EVA_FONTS}
 PAD = 2

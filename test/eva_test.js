@@ -2,13 +2,57 @@
 // node test/eva_test.js: the status word follows the car's state, and every layout fits its rules
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const eva = require('../shared/eva'), { WORDS, letters, MAP } = require('../shared/eva_words');
-const hud = (o) => ({
-    driveMode: o.mode, _overLimit: (id) => (o.over === id ? id : null), car: { data: () => ({ stage: o.stage || 'D' }) },
-    _raw: (k) => (k === 'fuel' ? (o.fuel === undefined ? 0.5 : o.fuel) : k === 'oil' ? (o.oil === undefined ? 95 : o.oil) : null),
+const alerts = require('../shared/eva_alerts');
+const spec = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'apps', 'sparner_cluster_themes', 'app.json'), 'utf8'));
+const defaults = {}; spec.settings.forEach((s) => { defaults[s.key] = s.default; });
+// every warning's switch and limit is a setting, and its default is one of its steps
+alerts.ROWS.forEach((r) => { assert.strictEqual(typeof defaults[alerts.keyOf(r)], 'boolean', r.name); if (r.limit) assert.ok(defaults[r.limit] > 0, r.limit); });
+spec.settings.forEach((s) => { if (s.steps) assert.ok(s.steps.indexOf(s.default) >= 0, s.key); });
+const hud = (o, set) => ({
+    set: Object.assign({}, defaults, set), v: Object.assign({ oil: 95, coolant: 90, rpm: 2000, fuel: 0.5, ambient: 20, speed: 60 }, o.v), tripMs: o.trip || 0, driveMode: o.mode,
+    setting(k) { return this.set[k]; }, _us: () => false, _tyre(p, k) { return (o.tyres || {})[k] || 2.4; }, voltDme: o.volt, get voltDmeAt() { return Date.now(); },
+    car: { data: () => ({ stage: o.stage || 'D', speed: 60 }) }, _raw(k) { return this.v[k]; },
 });
-[[{}, 'comfort'], [{ mode: 'sport' }, 'sport'], [{ mode: 'eco' }, 'eco'], [{ stage: 'P' }, 'park'], [{ stage: 'N' }, 'neutral'], [{ stage: 'R' }, 'reverse'],
-    [{ oil: 40 }, 'cold'], [{ fuel: 0.05, oil: 40 }, 'fuel'], [{ fuel: null, oil: null }, 'comfort'], [{ over: 'oil', stage: 'P' }, 'hot'], [{ over: 'coolant' }, 'hot'],
-].forEach(([o, want]) => assert.strictEqual(eva.wordId(hud(o)), want, JSON.stringify(o)));
+// the word 12 s into a state (every warning's wait is over; still inside its first ten seconds for the long waits)
+const after = (h, ms, from) => { let a; for (let t = from || 60000; t <= (from || 60000) + ms; t += 100) a = alerts.now(h, t); return a; };
+const all = {}; alerts.ROWS.forEach((r) => { all[alerts.keyOf(r)] = true; });
+const CASES = [
+    [{}, 'comfort'], [{ mode: 'sport' }, 'sport'], [{ mode: 'eco' }, 'eco'], [{ stage: 'P' }, 'park'], [{ stage: 'N' }, 'neutral'], [{ stage: 'R' }, 'reverse'],
+    [{ v: { oil: 135 }, stage: 'P' }, 'hot', 'al_oil'], [{ v: { coolant: 120 } }, 'hot', 'al_coolant'], [{ v: { oilP: 0.4 } }, 'oilp', 'al_oilp'],
+    [{ v: { rpm: 7100 } }, 'rev', 'al_rev'], [{ v: { boost: 1.9 } }, 'boost', 'al_boost'], [{ tyres: { FL: 1.6 } }, 'tyre', 'al_tyre'], [{ volt: 11.2 }, 'volt', 'al_volt'],
+    [{ v: { fuel: 0.05 } }, 'fuel', 'al_fuel'], [{ v: { speed: 130 } }, 'speed', 'al_speed'], [{ v: { ambient: 1 } }, 'ice', 'al_ice'], [{ v: { intake: 80 } }, 'intake', 'al_intake'],
+    [{ trip: 2 * 3600000 + 5000 }, 'rest', 'al_rest'],
+    [{ v: { oilP: 0.4, rpm: 0 } }, 'comfort'], [{ v: { fuel: null, oil: null, coolant: null, ambient: null, rpm: null, speed: null } }, 'comfort'],
+];
+CASES.forEach(([o, want, key]) => {
+    assert.strictEqual(after(hud(o, all), 9000).id, want, JSON.stringify(o));
+    if (key) assert.notStrictEqual(after(hud(o, Object.assign({}, all, { [key]: false })), 9000).id, want, key + ' off still warns');
+});
+{   // a caution gives the word back, returns now and then, and goes when its reason goes; an alert stays
+    const h = hud({ v: { fuel: 0.05 } }), seen = {};
+    for (let t = 60000; t < 150000; t += 100) { const a = alerts.now(h, t); if (t > 80000) seen[a.id] = (seen[a.id] || 0) + 1; assert.ok(t < 69000 || a.max === 1); }
+    assert.ok(seen.comfort > seen.fuel && seen.fuel > 50, JSON.stringify(seen));
+    h.v.fuel = 0.5; assert.strictEqual(after(h, 3000, 150000).max, 0);
+    const k = hud({ v: { oil: 140 } }); for (let t = 60000; t < 120000; t += 100) assert.strictEqual(alerts.now(k, t).id, 'hot');
+}
+{   // the cold start: counts up, warns about revs, says once it is warm, then stays quiet; off: nothing
+    const h = hud({ v: { oil: 20, coolant: 20, rpm: 1200 } }); let a = after(h, 1000);
+    assert.strictEqual(a.id, 'cold'); assert.strictEqual(a.text, 'WARMING UP 20/80°C'); assert.strictEqual(a.warm, 0.25);
+    h.v.oil = 50; h.v.coolant = 75; a = after(h, 1000, 62000); assert.ok(Math.abs(a.warm - 0.625) < 0.01);
+    h.v.rpm = 4200; assert.strictEqual(after(h, 200, 64000).id, 'coldrev'); h.v.rpm = 1500;
+    h.v.oil = 81; assert.strictEqual(after(h, 200, 65000).id, 'ready'); assert.strictEqual(after(h, 200, 76000).id, 'comfort');
+    h.v.oil = 72; assert.strictEqual(after(h, 200, 77000).id, 'comfort', 'cooling a little is not a cold start');
+    assert.strictEqual(after(hud({ v: { oil: 20, coolant: 20 } }, { warmUp: false }), 1000).id, 'comfort');
+    assert.strictEqual(after(hud({ v: { oil: 20, coolant: 20, rpm: 0 } }), 1000).id, 'comfort', 'engine off');
+}
+assert.ok(Object.keys(MAP).length <= 64, 'more characters than the atlas holds');
+{   // the page's test shows every warning once, and only while the car stands
+    const h = hud({}), seen = {}, real = Date.now; Date.now = () => 60000;
+    h.car = { data: () => ({ stage: 'P', speed: 0 }) }; assert.ok(alerts.test(h)); Date.now = real;
+    for (let t = 60000; t < 60000 + 40000; t += 100) seen[alerts.now(h, t).id] = 1;
+    alerts.ROWS.forEach((r) => assert.ok(seen[r.id], r.id)); assert.ok(seen.park && !alerts.testing(h));
+    assert.strictEqual(alerts.test(hud({})), false);
+}
 const app = path.join(__dirname, '..', 'apps', 'sparner_cluster_themes', 'hud');
 const font = JSON.parse(fs.readFileSync(path.join(app, 'fonts', 'ev_word.json'), 'utf8'));
 Object.keys(WORDS).forEach((id) => {
@@ -17,9 +61,11 @@ Object.keys(WORDS).forEach((id) => {
 });
 // breathing: never a hard blink (at most a small step between two ticks), and "still" holds one brightness
 const run = (motion, id) => {
-    const sent = [], h = Object.assign(hud(id === 'hot' ? { over: 'oil' } : {}), { theme: eva.themes.magi, setting: () => motion });
+    const sent = [], h = Object.assign(hud(id === 'hot' ? { v: { oil: 140 } } : {}, { wordMotion: motion }), { theme: eva.themes.magi });
+    const real = Date.now; let clock = 0; Date.now = () => clock;
     const x = { w: { type: 'evword' }, ref: 1, atlas: { chars: Object.keys(MAP) }, c: { uniform: (r, n, v) => { if (n === 'u_st') sent.push(v[1]); } } };
-    for (let t = 0; t < 12000; t += 50) eva.update(h, x, 1000 + t, false);
+    for (let t = 0; t < 12000; t += 50) { clock = 1000 + t; eva.update(h, x, clock, false); }
+    Date.now = real;
     return sent;
 };
 ['comfort', 'hot'].forEach((id) => {
