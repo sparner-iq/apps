@@ -2,6 +2,10 @@
 
 ## Sparner Cluster Themes
 
+### 0.2.1, 23 December 2026
+
+- Fixed: the Store refused to install 0.2.0, because the app asked to read the BC button's signal and a car only sends it out
+
 ### 0.2.0, 23 December 2026
 
 Checked in the simulator only.

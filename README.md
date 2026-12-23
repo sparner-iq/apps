@@ -4,7 +4,7 @@ Our apps for BMW iDrive 7 head units (MGU), installed through the [MGU Store](ht
 
 | App | Version | What it does |
 | --- | --- | --- |
-| [Sparner Cluster Themes](apps/sparner_cluster_themes/README.md) | 0.2.0, not tried on a car yet | Redraws the instrument cluster in our own themes |
+| [Sparner Cluster Themes](apps/sparner_cluster_themes/README.md) | 0.2.1, not tried on a car yet | Redraws the instrument cluster in our own themes |
 
 ![Unit-01](docs/images/unit01.png)
 

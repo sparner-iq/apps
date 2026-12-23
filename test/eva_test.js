@@ -53,6 +53,10 @@ assert.ok(Object.keys(MAP).length <= 64, 'more characters than the atlas holds')
     alerts.ROWS.forEach((r) => assert.ok(seen[r.id], r.id)); assert.ok(seen.park && !alerts.testing(h));
     assert.strictEqual(alerts.test(hud({})), false);
 }
+{   // these have no getter on the car: asking to read them ("r") makes the Store refuse the app
+    const light = require('../apps/sparner_cluster_themes/app.json').signals['de.bmw.body.Light'];
+    assert.deepStrictEqual([light.IndicatorSteeringColumn, light.IndicatorSteeringColumnComplete], ['s', 's']);
+}
 const app = path.join(__dirname, '..', 'apps', 'sparner_cluster_themes', 'hud');
 const font = JSON.parse(fs.readFileSync(path.join(app, 'fonts', 'ev_word.json'), 'utf8'));
 Object.keys(WORDS).forEach((id) => {

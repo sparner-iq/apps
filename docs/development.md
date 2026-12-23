@@ -109,6 +109,7 @@ Old Node versions are at https://nodejs.org/dist/v8.16.2/.
 
 - Never commit `oap-sdk/`: BMW's SDK may not be shared.
 - Never install or share a package from `dist/` on a computer. It holds a stand-in SDK and won't run on a car.
+- In `signals`, `"r"` reads a value and `"s"` listens for it. The Store refuses the whole app if the car can't do one of them, and `_optional` doesn't help. `de.bmw.body.Light` can only be listened to.
 - Never send anything but reads to a control unit. Use `readonly-diag.js`.
 - Keep code to what Node 8 understands.
 - Put anything taken from others in the app's `NOTICE`. No artwork, logos or fonts from Evangelion or BMW.
