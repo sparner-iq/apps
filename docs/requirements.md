@@ -1,6 +1,6 @@
 # Requirements
 
-What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.2.3, December 2026.
+What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.2.4, December 2026.
 
 ## Car
 

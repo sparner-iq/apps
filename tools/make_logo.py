@@ -52,7 +52,7 @@ ImageDraw.Draw(dial).ellipse([c - 65 * S, c - 65 * S, c + 65 * S, c + 65 * S], f
 layer = ImageChops.multiply(layer, dial)
 im.paste(BLACK + (255,), (0, 0), layer.filter(ImageFilter.MaxFilter(2 * round(GAP * S) + 1)))
 im.paste(WHITE + (255,), (0, 0), layer)
-# the logo's red bar under it
-top, half = (y + h) / S + 5, 24
-d.polygon([(c - half * S, top * S), (c + half * S, top * S), (c + (half - 3) * S, (top + 5) * S), (c - (half - 3) * S, (top + 5) * S)], fill=RED + (255,))
+# the logo's red bar closes the dial at the bottom, in line with its two ends
+top, half = 47, 27
+d.polygon([(c - half * S, c + top * S), (c + half * S, c + top * S), (c + (half - 5) * S, c + (top + 7) * S), (c - (half - 5) * S, c + (top + 7) * S)], fill=RED + (255,))
 im.resize((N, N), Image.LANCZOS).save(os.path.join(ROOT, 'apps/sparner_cluster_themes/icon.png'))

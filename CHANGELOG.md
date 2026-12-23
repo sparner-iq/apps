@@ -2,6 +2,10 @@
 
 ## Sparner Cluster Themes
 
+### 0.2.4, 23 December 2026
+
+- App icon: the red line closes the dial at the bottom, in its middle
+
 ### 0.2.3, 23 December 2026
 
 - App icon: the S larger and in the middle, its long stroke running over the dial as the needle
