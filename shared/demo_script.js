@@ -222,6 +222,12 @@ function tagWidget(target, shown, cost) {
             if (!visible.check([r], 'hud').length) spots.push(r);
         }
     }
+    // a layout whose backdrop draws bars of its own names the free place itself (demoAt, the middle of the tag)
+    const own = (shown || []).filter((x) => Array.isArray(x.demoAt))[0];
+    if (own) {
+        const r = tag(Math.round(own.demoAt[0] - w / 2), Math.round(own.demoAt[1] - h / 2));
+        if (!visible.check([r], target).length) return r;
+    }
     const pref = panel ? [960, 130] : [680, 380];
     const dist = (r) => Math.hypot(r.x + r.w / 2 - pref[0], r.y + r.h / 2 - pref[1]);
     spots.sort((a, b) => dist(a) - dist(b));

@@ -35,7 +35,7 @@ def build(name):
         ws.append(d)
 
     lx0, lx1, rx0, rx1 = LEFT[0] + PAD, LEFT[2] - PAD, RIGHT[0] + PAD, RIGHT[2] - PAD
-    ws.append(dict(id='base', type='evbase', z=0, x=0, y=0, w=W, h=H, left=LEFT, right=RIGHT,
+    ws.append(dict(id='base', type='evbase', z=0, demoAt=[960, 632], x=0, y=0, w=W, h=H, left=LEFT, right=RIGHT,
                    fuel=[lx0, lx1, 438], rows=[rx0, rx1, ROW0 + 28, ROW],
                    bars=[dict(signal='oil', min=40, max=150), dict(signal='coolant', min=40, max=130),
                          dict(signal='boost', min=0, max=2)]))
