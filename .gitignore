@@ -4,3 +4,6 @@ dist/
 node_modules/
 __pycache__/
 .DS_Store
+preview/
+*.log
+bench/.data/
