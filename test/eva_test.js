@@ -78,4 +78,36 @@ const run = (motion, id) => {
     s.slice(1).forEach((v, i) => assert.ok(Math.abs(v - s[i]) < 0.12, id + ' jumps'));
     assert.deepStrictEqual(run('still', id), [1]);
 });
+{   // the start screen: waits for the display, starts over when the cluster takes the screen back, then goes for good
+    const start = (delay, shownAt) => {
+        const log = [], real = Date.now; let clock = 100000, gone = 0; Date.now = () => clock;
+        const h = Object.assign(hud({ stage: 'P' }, { splashDelay: delay }), { layerStates: new Map(), log: { warn() {} }, _dropWidget() { gone = clock; } });
+        h.car = { data: () => ({ stage: 'P', speed: 0 }) };
+        const c = { uniform() {}, stop() {}, animate: (r, o) => log.push([o.name, clock - 100000]) }, x = { w: { type: 'evsplash' }, ref: 1, ci: 0, c };
+        for (let was = false; clock < 170000 && !gone; clock += 16) {
+            const on = shownAt(clock - 100000);
+            if (on !== was) { was = on; h.layerStates.set('0:1', { state: on ? 'shown' : 'waiting', since: clock }); }
+            assert.strictEqual(eva.tachUniform(h, x), null);
+        }
+        Date.now = real;
+        return { plays: log.map((l) => l[1]), gone: gone - 100000 };
+    };
+    const near = (a, b) => assert.ok(Math.abs(a - b) < 40, a + ' is not ' + b);
+    let r = start(3, (t) => t > 500 && !(t > 1700 && t < 2100));          // the car of the video: interrupted while it waits
+    assert.strictEqual(r.plays.length, 1); near(r.plays[0], 5400); near(r.gone, 8800);
+    r = start(0, (t) => t > 500 && !(t > 1700 && t < 2100));              // no waiting: interrupted while it plays, starts over
+    assert.strictEqual(r.plays.length, 2); near(r.plays[1], 2400); near(r.gone, 5800);
+    r = start(1, () => false); assert.strictEqual(r.plays.length, 1);     // no word from the display: plays anyway
+    r = start(1, (t) => t % 2000 > 300); assert.ok(r.plays.length <= 4 && r.gone < 30000, JSON.stringify(r));
+}
+{   // every layout keeps its words clear of the driver camera and of BMW's warning lights and gear block
+    const { CAMERA, BELT } = require('../shared/visible'), hits = (w, b) => w.x < b[2] && b[0] < w.x + w.w && w.y < b[3] && b[1] < w.y + w.h;
+    fs.readdirSync(path.join(app, 'layouts')).forEach((f) => JSON.parse(fs.readFileSync(path.join(app, 'layouts', f), 'utf8')).widgets.forEach((w) => {
+        if (w.type === 'text') [BELT, [1214, 660, 1525, 720]].forEach((b) => assert.ok(!hits(w, b), f + ' ' + w.id));
+        if (w.type === 'text' && w.x + w.w > CAMERA[0] && w.x < CAMERA[2]) assert.ok(w.y + w.h / 2 - 11 >= CAMERA[3], f + ' ' + w.id + ' under the camera');
+        if (w.type === 'evtach') assert.ok(w.y + 16 > CAMERA[3], f);
+    }));
+}
+// a fresh install draws nothing until the driver picks a theme: another cluster app may be in use
+assert.deepStrictEqual([defaults.hudLayout, defaults.byMode], ['off', false]);
 console.log('eva_test: ok');

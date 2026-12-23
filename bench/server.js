@@ -115,7 +115,7 @@ function helloMsg() {
         geometry: { HOOD: visible.HOOD, BELT: visible.BELT, HUD_WINDOW: visible.HUD_WINDOW, HUD_BMW: visible.HUD_BMW, CAMERA: visible.CAMERA } };
 }
 let sceneTimer = null;
-/* Uniform animations (PROTOCOL.md "Animations"), played here at 30 a second as the renderer would. */
+/* Uniform animations (PROTOCOL.md "Animations"), played here at 60 a second as the renderer would. */
 setInterval(() => {
     const now = Date.now();
     let any = false;
@@ -138,7 +138,7 @@ setInterval(() => {
         });
     });
     if (any) sceneChanged();
-}, 33);
+}, 16);
 function sceneChanged() {
     if (sceneTimer) return;
     sceneTimer = setTimeout(() => { sceneTimer = null; send({ t: 'scene', layers: sceneMeta(), pixels: pixelBytes() }); }, 16);

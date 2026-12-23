@@ -1,6 +1,6 @@
 # Requirements
 
-What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.2.4, December 2026.
+What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.3.0, December 2026.
 
 ## Car
 
@@ -45,7 +45,7 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 
 ## What the app must do
 
-"Simulator" means checked there. **Nothing here has been checked on a car yet.**
+"Simulator" means checked there. "Car" means seen working in a video of one car with 0.2.4, on 23 December 2026.
 
 | # | Requirement | State |
 | --- | --- | --- |
@@ -54,21 +54,23 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 | 3 | Offer Evangelion-inspired designs without artwork, logos or fonts from the series | Done, four designs |
 | 4 | Show a Japanese status word that changes but never blinks | Simulator |
 | 5 | Change design with the drive mode | Simulator |
-| 6 | Work with Maps on cluster | Simulator, with a stand-in map |
+| 6 | Show a map in the rev counter | Car |
 | 7 | Show common warnings, each with its own switch | Simulator, 12 warnings |
 | 8 | Show the cold start and say when the engine is warm | Simulator |
-| 9 | Show the Sparner logo when the cluster starts, never while driving | Simulator |
-| 10 | Leave the places of BMW's warning lights uncovered | Built from other projects' measurements, needs a car |
+| 9 | Show the Sparner logo when the cluster starts, never while driving | Car, but it was interrupted. The fix in 0.3.0 needs a car |
+| 10 | Leave the places of BMW's warning lights uncovered | Seat belt and airbag lights measured in the video, the fix in 0.3.0 needs a car |
 | 11 | Never write to a control unit | Done, enforced in `kit/runtime/readonly-diag.js` |
 | 12 | Show `--` for a reading the car doesn't send, and never warn about it | Test and simulator |
+| 13 | Keep everything clear of the driver camera above the cluster | Measured in the video, test and simulator |
+| 14 | Draw nothing until the driver picks a theme | Test and simulator |
 
 ### Technical limits
 
 | Limit | Value | Now |
 | --- | --- | --- |
 | Layers per connection to cluster-render | 8 | None over it |
-| Layers in total, all apps together | 32 | 18 with the start screen, 17 after |
-| Picture memory, all apps together | 16 MiB | 11.7 MiB with the start screen, 10.5 after |
+| Layers in total, all apps together | 32 | 15 with the start screen, 14 after |
+| Picture memory, all apps together | 16 MiB | 9.9 MiB with the start screen, 8.6 after |
 | JavaScript | What Node 8.16.2 understands: no `?.` or `??` | Checked |
 | Characters in the status words | 64 different ones | 57 |
 

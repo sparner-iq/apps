@@ -245,7 +245,7 @@
       // "Leave room for the driver camera" is on, so the bench shows what those drivers see; else only outlined
       if (geo.CAMERA) {
         const [cx0, cy0, cx1, cy1] = geo.CAMERA;
-        if (settingVals.cameraNotch === true) { ctx.fillStyle = '#000'; ctx.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0); }
+        if (settingVals.cameraNotch !== false) { ctx.fillStyle = '#000'; ctx.fillRect(cx0, cy0, cx1 - cx0, cy1 - cy0); }
         ctx.setLineDash([5, 4]); ctx.strokeStyle = '#ff8c1a'; ctx.strokeRect(cx0 + .5, cy0 + .5, cx1 - cx0 - 1, cy1 - cy0 - 1); ctx.setLineDash([]);
         labelBox('driver camera (newer cars)', cx0 + 4, cy1 + 4, '#ff8c1a');
       }

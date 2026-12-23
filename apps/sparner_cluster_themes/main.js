@@ -77,7 +77,7 @@ mgu.run({
                 ],
             },
             smartTemps: false,
-            settings: ['splash', 'fx', 'wordMotion', 'panelPage', 'revMax', 'redline', 'shiftLight', 'shiftBefore', 'coldGuard', 'units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'tachResponse', 'gearSource', 'readingsCheck', 'keepStrip', 'demo'],
+            settings: ['splash', 'splashDelay', 'fx', 'wordMotion', 'panelPage', 'revMax', 'redline', 'shiftLight', 'shiftBefore', 'coldGuard', 'units', 'tempUnits', 'pressureUnits', 'clock', 'timeZone', 'tankLitres', 'tachResponse', 'gearSource', 'readingsCheck', 'keepStrip', 'demo'],
             // the drive mode check's candidates this app's app.json listens to (issue #8; shared/hud.js modeDiagLines)
             modeCheck: ['HMI', 'MDrive', 'Engine', 'Sport2'],
         }).start();

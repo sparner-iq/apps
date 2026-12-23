@@ -13,11 +13,15 @@ APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'apps', 'sp
 NAMES = {'magi': 'MAGI', 'unit01': 'Unit-01', 'unit00': 'Unit-00', 'unit02': 'Unit-02'}
 
 W, H = 1920, 660                    # BMW's own strip is under 660
-CX, CY, R = 960, 336, 262           # the rev counter: centre, the octagon's apothem
-MAP = 220                           # the map's window inside it: half its size
+# the rev counter: centre, the octagon's apothem. Its top numbers stay under the driver camera (visible.CAMERA: x 750-1170,
+# down to y 148); the cars without one get the same picture
+CX, CY, R = 960, 410, 224
+MAP = 184                           # the map's window inside it: half its size
 LEFT = (150, 150, 620, 590)         # the panels: x0, y0, x1, y1 (the hood hides the top corners)
 RIGHT = (1300, 150, 1770, 590)
 PAD = 34
+SYNC = R - 112                      # the synchro rate under the gear (eva_shaders.js leaves its lines out there)
+LIGHTS = (486, 692)                 # BMW's warning lights in its strip (seat belts, airbag: visible.BELT): never covered
 ROW0, ROW = 378, 74                 # the right panel's readings: the first one's middle, the step
 WORD = (398, 104)                   # the status word's size
 
@@ -38,11 +42,11 @@ def build(name):
         ws.append(d)
 
     lx0, lx1, rx0, rx1 = LEFT[0] + PAD, LEFT[2] - PAD, RIGHT[0] + PAD, RIGHT[2] - PAD
-    ws.append(dict(id='base', type='evbase', z=0, demoAt=[960, 632], x=0, y=0, w=W, h=H, left=LEFT, right=RIGHT,
+    ws.append(dict(id='base', type='evbase', z=0, demoAt=[740, 632], x=0, y=0, w=W, h=H, left=LEFT, right=RIGHT,
                    fuel=[lx0, lx1, 438], rows=[rx0, rx1, ROW0 + 28, ROW],
                    # the phone's map (Maps on cluster) in the rev counter: its square, and the place for its turn card
                    hole=[CX - MAP, CY - MAP, 2 * MAP, 2 * MAP], holeInset=0, holeWhen='mapUp', holeAlso='bmwMap',
-                   card=dict(x=CX, top=CY - MAP + 40, w=270, bottom=CY + 146)))
+                   card=dict(x=CX, top=CY - MAP + 40, w=230, bottom=CY + 108)))
     B = R + 16
     ws.append(dict(id='tach', type='evtach', z=1, x=CX - B, y=CY - B, w=2 * B, h=2 * B, tach=[CX, CY, R]))
     ws.append(dict(id='word', type='evword', z=2, x=round((rx0 + rx1 - WORD[0]) / 2), y=190, w=WORD[0], h=WORD[1], font='ev_word'))
@@ -53,21 +57,22 @@ def build(name):
             s = k / top * 7                                   # sides of the octagon from the bottom left corner
             side = min(int(s), 6)
             a = math.radians(-157.5 + 45 * side + 22.5)       # that side's outward direction, clockwise from the top
-            d, off = R + 34, (s - side - 0.5) * 2 * 0.41421 * (R + 34)
+            d, off = R + 26, (s - side - 0.5) * 2 * 0.41421 * (R + 26)
+            off += 26 * ((k == 0) - (k == top))               # the two ends move up their sides, clear of the row under them
             text('n%d_%d' % (top, k), CX + d * math.sin(a) + off * math.cos(a), CY - d * math.cos(a) + off * math.sin(a), 30,
                  str(k), 'ev_num', 'dim', 'center', toggle='revMax=%d' % top, rate=60000)
     # inside it: the gear, the engine's load as the synchro rate, the drive mode in the ring's gap
-    text('gear', CX, CY - 28, 250, '{{gearnum}}', 'ev_gear', 'gear', 'center', rate=45, own=True, hotWhen='now', showWhen='!ringMap')
-    text('gear_m', CX, CY + 188, 80, '{{gearnum}}', 'ev_val', 'gear', 'center', rate=45, hotWhen='now', showWhen='ringMap')
-    text('sync_l', CX - 6, CY + 138, 190, 'シンクロ率', 'ev_jp', 'dim', 'right', rate=400, showWhen='!ringMap')
-    text('sync_v', CX + 78, CY + 138, 76, '{{torquePct}}', 'ev_val', 'fg', 'right', showWhen='!ringMap')
-    text('sync_u', CX + 84, CY + 142, 24, '%', 'ev_lab', 'dim', rate=400, showWhen='!ringMap')
+    text('gear', CX, CY - 22, 250, '{{gearnum}}', 'ev_gear', 'gear', 'center', rate=45, hotWhen='now', showWhen='!ringMap')
+    text('gear_m', CX, CY + R - 72, 80, '{{gearnum}}', 'ev_val', 'gear', 'center', rate=45, hotWhen='now', showWhen='ringMap')
+    text('sync_l', CX - 6, CY + SYNC, 190, 'シンクロ率', 'ev_jp', 'dim', 'right', rate=400, showWhen='!ringMap')
+    text('sync_v', CX + 78, CY + SYNC, 76, '{{torquePct}}', 'ev_val', 'fg', 'right', showWhen='!ringMap')
+    text('sync_u', CX + 84, CY + SYNC + 4, 24, '%', 'ev_lab', 'dim', rate=400, showWhen='!ringMap')
     text('mode', CX, CY + R - 16, 210, '{{mode}}', 'ev_lab', 'accent', 'center')
 
     # the left panel: the speed; the fuel as the internal power, the range as the activity limit
     text('spd_l', lx0, 186, 70, '速度', 'ev_jp', 'dim', rate=60000)
     text('spd_e', lx0 + 66, 187, 90, 'SPEED', 'ev_lab', 'dim', rate=60000)
-    text('speed', lx1 - 78, 292, 310, '{{speed}}', 'ev_speed', 'fg', 'right', rate=45, own=True)
+    text('speed', lx1 - 78, 292, 310, '{{speed}}', 'ev_speed', 'fg', 'right', rate=45)
     text('spd_u', lx1, 349, 70, '{{u:speed}}', 'ev_lab', 'dim', 'right')
     text('pwr_l', lx0, 404, 130, '内部電源', 'ev_jp', 'dim', rate=60000)
     text('pwr_e', lx0 + 124, 405, 80, 'FUEL', 'ev_lab', 'dim', rate=60000)
@@ -107,25 +112,25 @@ def build(name):
     strip('pow_l', lx0, S, 58, '出力', 'ev_jp', 'dim', rate=60000)
     strip('pow', lx0 + 142, S - 1, 80, '{{power}}', 'ev_val', 'fg', 'right', rate=200)
     strip('pow_u', lx0 + 148, S + 2, 34, '{{evaPow}}', 'ev_lab', 'dim')
-    strip('tq_l', lx0 + 206, S, 84, 'トルク', 'ev_jp', 'dim', rate=60000)
-    strip('tq', lx0 + 364, S - 1, 80, '{{torque}}', 'ev_val', 'fg', 'right', rate=200)
-    strip('tq_u', lx0 + 368, S + 2, 34, 'NM', 'ev_lab', 'dim', rate=60000)
-    strip('ty_l', 660, S, 84, '空気圧', 'ev_jp', 'dim', rate=60000)
+    strip('tq', lx0 + 258, S - 1, 74, '{{torque}}', 'ev_val', 'fg', 'right', rate=200)
+    strip('tq_u', lx0 + 264, S + 2, 34, 'NM', 'ev_lab', 'dim', rate=60000)
+    strip('ty_l', 700, S, 84, '空気圧', 'ev_jp', 'dim', rate=60000)
     for i, k in enumerate(('FL', 'FR', 'RL', 'RR')):
-        strip('ty%d_l' % i, 756 + i * 112, S + 1, 26, k, 'ev_lab', 'dim', rate=60000)
-        strip('ty%d' % i, 786 + i * 112, S - 1, 66, '{{tyreP:%s}}' % k, 'ev_val', 'fg', rate=1000)
+        strip('ty%d_l' % i, 794 + i * 105, S + 1, 26, k, 'ev_lab', 'dim', rate=60000)
+        strip('ty%d' % i, 824 + i * 105, S - 1, 66, '{{tyreP:%s}}' % k, 'ev_val', 'fg', rate=1000)
     strip('avg_l', 1560, S, 58, '平均', 'ev_jp', 'dim', rate=60000)
     strip('avg', rx1 - 54, S - 1, 66, '{{avgSpeed}}', 'ev_val', 'fg', 'right', rate=1000)
     strip('avg_u', rx1, S + 2, 48, '{{u:speed}}', 'ev_lab', 'dim', 'right')
 
-    # BMW's strip is covered but for its gear and programme block (covering that makes BMW draw black boxes)
-    ws.append(dict(id='strip_l', type='fill', z=0, x=0, y=660, w=1214, h=60, color='bg', stripRow='l'))
+    # BMW's strip is covered but for its warning lights and its gear and programme block (covering that makes BMW draw black boxes)
+    ws.append(dict(id='strip_l', type='fill', z=0, x=0, y=660, w=1214, h=60, color='bg', stripRow='l',
+                   hole=[LIGHTS[0], 650, LIGHTS[1] - LIGHTS[0], 80], holeInset=0, holeWhen=True))
     ws.append(dict(id='strip_r', type='fill', z=0, x=1525, y=660, w=395, h=60, color='bg', stripRow='r'))
     # the start screen, over everything until it has played (the logo's shape: tools/make_splash.py)
     bw = 1120
     bh = round(bw * SPLASH[1] / SPLASH[0])
     ws.insert(0, dict(id='splash', type='evsplash', **{'class': 'alert'}, z=20, x=0, y=0, w=1920, h=720, pic='splash', toggle='splashDue',
-                   box=[(W - bw) // 2, 336 - round(bh * 0.55), bw, bh]))
+                   box=[(W - bw) // 2, 390 - round(bh * 0.55), bw, bh]))
     # cluster-render takes 8 layers a connection: the middle on the first, each panel's words on its own
     for w in ws:
         if w.get('stripRow'):

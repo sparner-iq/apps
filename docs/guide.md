@@ -12,7 +12,8 @@ Check the [requirements](requirements.md) first, and keep the car parked until t
 4. Install **Sparner Cluster Themes**. The head unit builds it itself.
 5. If another app draws the cluster, such as Cluster Themes, set it to **Off**.
 6. Restart the head unit if the Store asks.
-7. While still parked, check that BMW's warning lights stay visible. If one is covered, pick **Off (BMW's own cluster)**.
+7. Open the app and pick a theme on the **Themes** page. Until then BMW's own cluster stays.
+8. While still parked, check that BMW's warning lights stay visible. If one is covered, pick **Off (BMW's own cluster)**.
 
 After that the theme starts with the car. The app only has to be opened to change something.
 
@@ -36,16 +37,19 @@ After that the theme starts with the car. The app only has to be opened to chang
 
 | Setting | Choices | At first |
 | --- | --- | --- |
-| Theme (when not by drive mode) | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | MAGI (orange) |
-| Change with SPORT / COMFORT / ECO PRO | On, Off | On |
+| Theme (when not by drive mode) | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Off (BMW's own cluster) |
+| Change with SPORT / COMFORT / ECO PRO | On, Off | Off |
 | In Comfort | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | MAGI (orange) |
 | In Sport | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-01 (purple and green) |
 | In Eco Pro | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-00 (blue and white) |
 | Sparner start screen | On, Off | On |
+| Start screen waits for the cluster | 0 to 10 seconds | 3 seconds |
 | Effects | Full (waves, glow, start animation) / Calm | Full (waves, glow, start animation) |
 | Japanese status word | Soft (fades slowly) / Still | Soft (fades slowly) |
 | Right panel starts on | Oil, water, boost / Intake, oil pressure, battery / G forces, 0-100 time | Oil, water, boost |
 | Leave BMW's bottom strip clear | On, Off | Off |
+
+**Start screen waits for the cluster**: while the car starts, BMW's gauges and messages take the screen back for a moment. The logo waits, on a black screen, until the display has been ours for that long. Raise it if the logo is still interrupted.
 
 **Leave BMW's bottom strip clear** takes away our lowest row. Use it if something of BMW's sits on top of that row.
 
@@ -134,7 +138,7 @@ Look at the status line on the app's page first.
 | "not supported on this car" | The head unit's software is too old for cluster-render, or not recognised by it |
 | "paused: the car is off or switching on / off" | Normal. It comes back with the car |
 | "drive mode not recognised" or "not seen yet" | Turn off **Change with SPORT / COMFORT / ECO PRO**, pick one theme, and report the text |
-| BMW's gauges instead of the theme | Check that the theme for this drive mode isn't **Off**, and that no other app draws the cluster |
+| BMW's gauges instead of the theme | Check that a theme is picked on the **Themes** page (for this drive mode too, if it changes with it), and that no other app draws the cluster |
 | The theme goes away with a door open or a BMW warning | Normal. BMW's cluster takes the space for its message and gives it back afterwards |
 | Moving numbers while parked, and "demo data" | The car sends no data yet. If it stays, report it |
 | `--` instead of a number | The car doesn't send that reading |

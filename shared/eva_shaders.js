@@ -22,7 +22,8 @@ uniform vec3 u_sub;
 uniform vec3 u_hot;
 uniform vec3 u_mid;
 uniform vec4 u_hole;    // the map's window (x, y, w, h; an octagon in it), w 0: none
-uniform vec4 u_fx;      // the wave 0..1 (-1 none), its colour 0..3, the grid's drift 0..1, its glow
+uniform vec4 u_fx;      // not used, the wave's colour 0..3, the grid's drift 0..1, its glow
+uniform float u_wave;   // the wave 0..1, -1 none (played by the renderer, eva.js play)
 uniform vec2 u_st;      // the warm-up 0..1 (-1: warm), the right panel's page 0..2
 
 // a box with its corners cut: distance to its edge
@@ -50,8 +51,8 @@ void main() {
     c += u_acc * 0.22 * tw * tw * cell * far * u_fx.w;
     // the wave: a ring of cells running out from the rev counter
     vec3 fc = u_fx.y < 0.5 ? u_acc : u_fx.y < 1.5 ? u_mid : u_fx.y < 2.5 ? u_hot : vec3(0.35, 1.0, 0.59);
-    float wr = 1.0 - abs(length(id - vec2(960.0, 336.0)) - 200.0 - u_fx.x * 1000.0) / 150.0;
-    c += fc * clamp(wr, 0.0, 1.0) * step(0.0, u_fx.x) * (1.0 - u_fx.x) * (0.25 + 0.5 * cell) * (0.5 + 0.5 * rnd);
+    float wr = 1.0 - abs(length(id - vec2(960.0, 410.0)) - 200.0 - u_wave * 1000.0) / 150.0;
+    c += fc * clamp(wr, 0.0, 1.0) * step(0.0, u_wave) * (1.0 - u_wave) * (0.25 + 0.5 * cell) * (0.5 + 0.5 * rnd);
     // while an alert is on: the cells at the edges stay lit in its colour
     c += u_hot * step(1.5, u_barV.w) * step(u_barV.w, 2.5) * cell * (0.1 + 0.25 * rnd) * smoothstep(700.0, 960.0, abs(id.x - 960.0));
     // the panels: a dark plate, a fine edge, heavier corners
@@ -96,7 +97,9 @@ uniform vec4 u_tach;    // centre x, y, the ring's outer apothem, revs 0..1 of t
 uniform vec4 u_cfg;     // the scale's thousands, red from, caution from (0..1)
 uniform vec2 u_shift;   // the shift light's count 0..1 (its blink is not used: the ring turns red and stays red)
 uniform float u_load;   // engine load 0..1: how bright the inner octagons are
-uniform vec4 u_fx;      // the ripple 0..1 of a gear change (-1 none), a map shows inside 0 / 1, the last pull's peak, its brightness
+uniform float u_rip;    // the ripple 0..1 of a gear change, -1 none (played by the renderer, eva.js play)
+uniform float u_sweep;  // the start's rev sweep 0..1 (the same)
+uniform vec4 u_fx;      // not used, a map shows inside 0 / 1, the last pull's peak, its brightness
 uniform vec3 u_acc;
 uniform vec3 u_mid;
 uniform vec3 u_hot;
@@ -110,6 +113,7 @@ void main() {
     float on = step(a, 315.0), n = u_cfg.x * 8.0, W = 34.0;
     float px = 7.0 * 0.82843 * R / n;                                      // a segment's length in px
     float s = t * n, i = floor(s), fr = (s - i) * px;
+    float rv = max(u_tach.w, u_sweep);
     vec3 c = vec3(0.0);
     float al = 0.0;
     // the lit band
@@ -117,7 +121,7 @@ void main() {
     float at = (i + 0.5) / n, full = step(0.98, u_shift.x);
     vec3 z = at > u_cfg.y ? u_hot : at > u_cfg.z ? u_mid : u_acc;
     z = mix(z, u_hot, full);
-    float lit = step(at, u_tach.w), lead = lit * step(u_tach.w, at + 1.0 / n);
+    float lit = step(at, rv), lead = lit * step(rv, at + 1.0 / n);
     vec3 rc = z * mix(at > u_cfg.y ? 0.3 : 0.15, 1.0, lit);
     rc = mix(rc, vec3(1.0), lead * 0.65);
     // the glow round the lit part, then the band, then the last pull's peak
@@ -134,17 +138,17 @@ void main() {
     if (d < R - W - 8.0) {
         float r = d / (R - W - 8.0), ln = cov(abs(mod(d, 26.0) - 13.0) - 0.8), edge = cov(abs(d - R + W + 10.0) - 1.0) * 0.6;
         // a gear change sends a bright octagon outwards
-        float rp = max(0.0, 1.0 - abs(r - 0.25 - 0.8 * u_fx.x) / 0.09) * step(0.0, u_fx.x) * (1.0 - u_fx.x);
+        float rp = max(0.0, 1.0 - abs(r - 0.25 - 0.8 * u_rip) / 0.09) * step(0.0, u_rip) * (1.0 - u_rip);
         vec3 ic = mix(u_acc, u_hot, full);
         if (u_fx.y > 0.5) {
             // over a map: the edge, the ripple faintly and a dark foot for the gear
-            float foot = smoothstep(150.0, 168.0, p.y) * 0.82;
+            float foot = smoothstep(R - 112.0, R - 94.0, p.y) * 0.82;
             c = ic * (edge + rp * 0.4) / max(0.001, max(foot, max(edge, rp * 0.4)));
             al = max(foot, max(edge, rp * 0.4));
         } else {
-            ln *= 1.0 - step(q.x, 160.0) * step(abs(p.y - 138.0), 26.0);          // not through the synchro rate
+            ln *= 1.0 - step(q.x, 160.0) * step(abs(p.y - R + 112.0), 26.0);      // not through the synchro rate
             float v = ln * smoothstep(0.62, 1.0, r) * (0.10 + 0.55 * u_load) + 0.05 * u_load * r * r;
-            c = ic * (v + edge + rp * 0.55 * (1.0 - step(q.x, 160.0) * step(abs(p.y - 138.0), 26.0))); al = 1.0;
+            c = ic * (v + edge + rp * 0.55 * (1.0 - step(q.x, 160.0) * step(abs(p.y - R + 112.0), 26.0))); al = 1.0;
         }
     }
     gl_FragColor = vec4(c, al);
@@ -180,12 +184,12 @@ void main() {
 const EVSPLASH = HEAD + `
 uniform sampler2D u_pic;    // the logo's white parts, under them its red ones
 uniform vec4 u_box;         // where it goes: x, y, w, h
-uniform vec4 u_t;           // the time 0..1, last
+uniform float u_t;          // the time 0..1 (played by the renderer, eva.js play)
 uniform vec3 u_acc;
 
 void main() {
     vec2 p = v_uv * u_size, q = (p - u_box.xy) / u_box.zw;
-    float t = u_t.w * 3.4;                                                 // seconds
+    float t = u_t * 3.4;                                                   // seconds
     vec3 red = vec3(0.969, 0.216, 0.094);
     // the themes' hex grid
     vec2 s = vec2(64.0, 110.85), a = mod(p, s) - s * 0.5, b = mod(p + s * 0.5, s) - s * 0.5;
@@ -215,8 +219,8 @@ void main() {
     float open = (t - 2.58) / 0.8 * 1.5 - far / 1100.0 - rnd * 0.25;
     float al = 1.0 - smoothstep(0.0, 0.12, open);
     c += u_acc * smoothstep(-0.12, 0.0, open) * al * 0.6 * step(2.58, t);
-    // BMW's gear and programme block in the bottom strip is never covered
-    al *= 1.0 - step(660.0, p.y) * step(1214.0, p.x) * step(p.x, 1525.0);
+    // BMW's gear and programme block and its warning lights in the bottom strip are never covered
+    al *= 1.0 - step(660.0, p.y) * max(step(1214.0, p.x) * step(p.x, 1525.0), step(486.0, p.x) * step(p.x, 692.0));
     gl_FragColor = vec4(c, al);
 }
 `;

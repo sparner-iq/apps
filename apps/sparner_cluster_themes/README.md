@@ -4,12 +4,14 @@
 
 Redraws the whole iDrive 7 instrument cluster. The first set is four Evangelion-inspired designs. Unofficial fan work, with no artwork, logos or fonts from the series.
 
-**Version 0.2.4 has only run in the simulator. Try it parked first, and check that BMW's warning lights stay visible.**
+**An early version: 0.2.4 ran on one car, 0.3.0 only in the simulator so far. Try it parked first, and check that BMW's warning lights stay visible.**
 
-| MAGI (Comfort) | Unit-01 (Sport) |
+After installing, BMW's own cluster stays until you pick a theme on the **Themes** page.
+
+| MAGI | Unit-01 |
 | --- | --- |
 | ![MAGI](../../docs/images/magi.png) | ![Unit-01](../../docs/images/unit01.png) |
-| **Unit-00 (Eco Pro)** | **Unit-02** |
+| **Unit-00** | **Unit-02** |
 | ![Unit-00](../../docs/images/unit00.png) | ![Unit-02](../../docs/images/unit02.png) |
 
 ## What it shows
@@ -17,6 +19,7 @@ Redraws the whole iDrive 7 instrument cluster. The first set is four Evangelion-
 - **Left:** speed, fuel, range, clock, trip distance, power, torque and the four tyre pressures.
 - **Middle:** rev counter with the gear, or the map with the gear at its foot.
 - **Right:** the status word and three readings. The BC button on the left stalk turns the page: oil, water, boost; intake air, oil pressure, battery; cornering, acceleration, 0-100. BMW's own display still reacts to the button too.
+- **Top middle:** left empty for the driver camera some cars have there.
 - **Below:** outside temperature, battery voltage, average speed.
 
 A reading the car doesn't send shows `--`.

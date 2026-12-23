@@ -20,8 +20,9 @@ const HOOD = [
  * while a theme covers its gear letter in the bottom strip, and every theme leaves that letter uncovered (genlib GEAR_WIN).
  * Since Nov 28 2026 the strip covers leave x 1214..1525 clear, BMW's whole gear and drive programme block on the M3 / M4
  * (G80 / G82): covering part of it gave those cars black boxes (found by jsalicru/apps). */
-/** BMW's seat-belt warning light is drawn over us here: [x0, y0, x1, y1]. */
-const BELT = [587, 663, 626, 700];
+/** BMW's warning lights in its bottom strip: the seat belts (the driver's at x 587..626) and the airbag, measured on a
+ *  video of Dec 23 2026. A theme leaves them uncovered: [x0, y0, x1, y1]. */
+const BELT = [490, 663, 688, 700];
 /** The part of the 800x480 HUD target seen through the windshield: BMW's own height-adjust frame (car photo Nov 7,
  *  measured Nov 9 2026) spans x 117..681, y ~85..395. The Nov 5 grid photo's right edge (x 600) was the phone's angle. */
 const HUD_WINDOW = { x: 120, y: 100, w: 560, h: 280 };
@@ -31,9 +32,10 @@ const HUD_BMW = [120, 235, 350, 380];
 
 /** Newer cars (driver attention camera): the camera sits in the top middle of the cluster, where cars without it show
  *  the model badge (x ~800..1060, y ~55..105 on our X3, Nov 6 grid photo), and the badge moves under it. Seen on one
- *  owner's car hiding GT3's middle shift lights (estimate x 740..1160, y 0..100 from an angled photo). Not measured on a
- *  camera car: the setting "cameraNotch" leaves this gap in the shift lights and rev bars. [x0, y0, x1, y1] */
-const CAMERA = [760, 0, 1160, 110];
+ *  owner's car hiding GT3's middle shift lights (estimate x 740..1160, y 0..100 from an angled photo). Measured on a camera
+ *  car's video, Dec 23 2026: x 759..1161, down to y 124 seen straight on and 142 from close by. The setting
+ *  "cameraNotch" leaves this gap in the shift lights and rev bars. [x0, y0, x1, y1] */
+const CAMERA = [750, 0, 1170, 148];
 
 /** The first visible y at x on the panel (interpolated along HOOD). */
 function hoodY(x) {

@@ -2,6 +2,18 @@
 
 ## Sparner Cluster Themes
 
+### 0.3.0, 23 December 2026
+
+After the first video from a car. The fixes were checked in the simulator only.
+
+- No theme is on after installing: BMW's own cluster stays until you pick one. **Change with SPORT / COMFORT / ECO PRO** is off at first too
+- The rev counter and the map sit below the driver camera
+- The start screen waits until the cluster has started, and starts over if it is interrupted. New setting for the wait
+- The start screen, the rev sweep and the waves are played by the display itself, to run smoothly
+- BMW's seat belt and airbag lights in the bottom strip are no longer covered
+- The speed is drawn the same way as the other readings, because its number was missing on the car
+- Less picture memory
+
 ### 0.2.4, 23 December 2026
 
 - App icon: the red line closes the dial at the bottom, in its middle
