@@ -2,7 +2,7 @@
   "id": "sparner_cluster_themes",
   "title": "Sparner Cluster Themes",
   "description": "Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work)",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "SPCT",

@@ -2,6 +2,10 @@
 
 ## Sparner Cluster Themes
 
+### 0.2.3, 23 December 2026
+
+- App icon: the S larger and in the middle, its long stroke running over the dial as the needle
+
 ### 0.2.2, 23 December 2026
 
 - New app icon in Sparner's white, red and black, for the whole app and not one set of themes

@@ -8,12 +8,13 @@ It stands for the whole app, so it takes nothing from any one set of themes. Nee
 import math
 import os
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 N, S = 140, 8                       # the tile's size on the car, drawn S times larger
 RED, WHITE, BLACK = (247, 55, 24), (255, 255, 255), (10, 10, 12)
 START, SWEEP, TICKS, REDLINE = 140, 260, 27, 20    # the dial: degrees clockwise from the right, its marks, the first red one
+LETTER, MIDDLE, GAP = 82, 9, 2.5     # the S with its stroke: its height, how far its body's middle sits under the dial's, the black round it
 
 c = N * S / 2
 im = Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0))
@@ -39,10 +40,19 @@ cut = Image.new('L', logo.size, 0)
 ImageDraw.Draw(cut).polygon([(x * k, y * k) for x, y in ((0, 0), (500, 0), (345, 150), (345, 200), (243, 390), (0, 390))], fill=255)
 letter = ImageChops.multiply(white, cut)
 letter = letter.crop(letter.getbbox())
-h = 59 * S
+h = LETTER * S
 letter = letter.resize((round(letter.width * h / letter.height), h), Image.LANCZOS)
-im.paste(WHITE + (255,), (round(c - letter.width / 2), round(c - h / 2 - 2 * S)), letter)
+# the S itself stands in the middle, 0..330 across and 207..387 down in the logo; its stroke is the needle and runs over the marks
+u = h / 387
+x, y = round(c - 165 * u), round(c + MIDDLE * S - 297 * u)
+layer = Image.new('L', im.size, 0)
+layer.paste(letter, (x, y))
+dial = Image.new('L', im.size, 0)
+ImageDraw.Draw(dial).ellipse([c - 65 * S, c - 65 * S, c + 65 * S, c + 65 * S], fill=255)
+layer = ImageChops.multiply(layer, dial)
+im.paste(BLACK + (255,), (0, 0), layer.filter(ImageFilter.MaxFilter(2 * round(GAP * S) + 1)))
+im.paste(WHITE + (255,), (0, 0), layer)
 # the logo's red bar under it
-y, x0, x1 = 33, -24, 22
-d.polygon([(c + x0 * S, c + y * S), (c + x1 * S, c + y * S), (c + (x1 - 3) * S, c + (y + 5) * S), (c + (x0 + 3) * S, c + (y + 5) * S)], fill=RED + (255,))
+top, half = (y + h) / S + 5, 24
+d.polygon([(c - half * S, top * S), (c + half * S, top * S), (c + (half - 3) * S, (top + 5) * S), (c - (half - 3) * S, (top + 5) * S)], fill=RED + (255,))
 im.resize((N, N), Image.LANCZOS).save(os.path.join(ROOT, 'apps/sparner_cluster_themes/icon.png'))
