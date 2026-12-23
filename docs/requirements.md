@@ -45,7 +45,7 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 
 ## What the app must do
 
-"Simulator" means checked there. **Nothing here has been checked on a car yet**; use the [car test list](car-test.md).
+"Simulator" means checked there. **Nothing here has been checked on a car yet.**
 
 | # | Requirement | State |
 | --- | --- | --- |

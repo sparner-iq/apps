@@ -12,7 +12,7 @@ Check the [requirements](requirements.md) first, and keep the car parked until t
 4. Install **Sparner Cluster Themes**. The head unit builds it itself.
 5. If another app draws the cluster, such as Cluster Themes, set it to **Off**.
 6. Restart the head unit if the Store asks.
-7. Go through the [car test list](car-test.md).
+7. While still parked, check that BMW's warning lights stay visible. If one is covered, pick **Off (BMW's own cluster)**.
 
 After that the theme starts with the car. The app only has to be opened to change something.
 

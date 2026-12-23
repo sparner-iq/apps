@@ -14,7 +14,6 @@ Our apps for BMW iDrive 7 head units (MGU), installed through the [MGU Store](ht
 | --- | --- |
 | [Requirements](docs/requirements.md) | What the car and the computer need, and what the app has to do |
 | [User guide](docs/guide.md) | Installing, all settings, fixing problems |
-| [Car test list](docs/car-test.md) | What to check the first time on a car |
 | [Developer guide](docs/development.md) | How it works, changing, testing and publishing it |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 

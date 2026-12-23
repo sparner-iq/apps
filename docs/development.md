@@ -103,7 +103,7 @@ Old Node versions are at https://nodejs.org/dist/v8.16.2/.
 2. Add the changes to [CHANGELOG.md](../CHANGELOG.md), and update the version in both READMEs and the requirements.
 3. Run the tests above.
 4. Merge into `main` and push.
-5. Update on one car and go through the [car test list](car-test.md).
+5. Update one car first and check it parked.
 
 ## Rules
 
