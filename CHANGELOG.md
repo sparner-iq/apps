@@ -2,6 +2,11 @@
 
 ## Sparner Cluster Themes
 
+### 0.2.2, 23 December 2026
+
+- New app icon in Sparner's white, red and black, for the whole app and not one set of themes
+- Fixed: the MAGI picture on the Themes page showed an empty map window
+
 ### 0.2.1, 23 December 2026
 
 - Fixed: the Store refused to install 0.2.0, because the app asked to read the BC button's signal and a car only sends it out

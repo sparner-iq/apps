@@ -1,18 +1,48 @@
 #!/usr/bin/env python3
-"""make_logo.py - the app's tile: the octagon rev band round an S, purple to green. Our own drawing, no BMW or NERV marks."""
-import math, os
-from PIL import Image, ImageDraw, ImageFont
+"""make_logo.py - the app's tile: the S of the Sparner logo in a cluster dial, in the logo's white, red and black.
+
+    python3 tools/make_logo.py
+
+It stands for the whole app, so it takes nothing from any one set of themes. Needs Pillow.
+"""
+import math
+import os
+
+from PIL import Image, ImageChops, ImageDraw
+
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-S, N = 4, 140
-im = Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = N * S / 2
-octa = lambda ap: [(c + ap / math.cos(math.pi / 8) * math.cos(math.radians(22.5 + 45 * i)), c + ap / math.cos(math.pi / 8) * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
-d.polygon(octa(66 * S), fill=(12, 8, 22, 255))
-for i in range(28):                                         # the band, seven sides, the last ones unlit
-    a0 = 112.5 + 315 * i / 28; a1 = a0 + 315 / 28 - 2.6; t = i / 27
-    col = tuple(round(a + (b - a) * t) for a, b in zip((140, 84, 250), (142, 250, 84))) if i < 22 else (52, 34, 84)
-    r = lambda a, ap: ap / math.cos(math.radians((a + 22.5) % 45 - 22.5))
-    pt = lambda a, ap: (c + r(a, ap) * math.cos(math.radians(a)), c + r(a, ap) * math.sin(math.radians(a)))
-    d.polygon([pt(a0, 62 * S), pt((a0 + a1) / 2, 62 * S), pt(a1, 62 * S), pt(a1, 49 * S), pt(a0, 49 * S)], fill=col + (255,))
-f = ImageFont.truetype(os.path.join(ROOT, 'tools/fonts-src/BarlowCondensed-Bold.ttf'), 84 * S)
-d.text((c, c), 'S', font=f, fill=(206, 255, 150, 255), anchor='mm')
+N, S = 140, 8                       # the tile's size on the car, drawn S times larger
+RED, WHITE, BLACK = (247, 55, 24), (255, 255, 255), (10, 10, 12)
+START, SWEEP, TICKS, REDLINE = 140, 260, 27, 20    # the dial: degrees clockwise from the right, its marks, the first red one
+
+c = N * S / 2
+im = Image.new('RGBA', (N * S, N * S), (0, 0, 0, 0))
+d = ImageDraw.Draw(im)
+d.ellipse([c - 68 * S, c - 68 * S, c + 68 * S, c + 68 * S], fill=BLACK + (255,))
+
+
+def at(deg, r):
+    return (c + r * S * math.cos(math.radians(deg)), c + r * S * math.sin(math.radians(deg)))
+
+
+for i in range(TICKS):
+    a, w = START + SWEEP * i / (TICKS - 1), 3.3
+    d.polygon([at(a - w, 65), at(a + w, 65), at(a + w, 53), at(a - w, 53)], fill=(RED if i >= REDLINE else WHITE) + (255,))
+
+# the S: the logo's first letter, its long stroke the needle, cut along the gap to the P (in pixels of a 1500 wide logo)
+logo = Image.open(os.path.join(ROOT, 'tools/logo/sparner_logo_white.png')).convert('RGBA')
+logo = logo.crop(logo.getchannel('A').getbbox())
+k = logo.width / 1500
+_, _, b, alpha = logo.split()
+white = ImageChops.multiply(alpha, b.point(lambda v: 255 if v > 128 else 0))
+cut = Image.new('L', logo.size, 0)
+ImageDraw.Draw(cut).polygon([(x * k, y * k) for x, y in ((0, 0), (500, 0), (345, 150), (345, 200), (243, 390), (0, 390))], fill=255)
+letter = ImageChops.multiply(white, cut)
+letter = letter.crop(letter.getbbox())
+h = 59 * S
+letter = letter.resize((round(letter.width * h / letter.height), h), Image.LANCZOS)
+im.paste(WHITE + (255,), (round(c - letter.width / 2), round(c - h / 2 - 2 * S)), letter)
+# the logo's red bar under it
+y, x0, x1 = 33, -24, 22
+d.polygon([(c + x0 * S, c + y * S), (c + x1 * S, c + y * S), (c + (x1 - 3) * S, c + (y + 5) * S), (c + (x0 + 3) * S, c + (y + 5) * S)], fill=RED + (255,))
 im.resize((N, N), Image.LANCZOS).save(os.path.join(ROOT, 'apps/sparner_cluster_themes/icon.png'))

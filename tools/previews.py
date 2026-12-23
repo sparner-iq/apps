@@ -10,7 +10,7 @@ zlib-deflated RGBA rows (opaque). The build packs hud/ into hud.pack; previews.j
     uv run -q --with pillow python -I tools/previews.py cluster_themes 8078
     ... idrive_hud_widgets 8079
 
-Needs Node with Playwright. The bench's settings are put back afterwards. The raw shots are kept in ../design/previews-src/<app>/.
+Needs Node with Playwright. The bench's settings are put back afterwards. The raw shots are kept in bench/.data/previews-src/<app>/.
 """
 import base64
 import json
@@ -90,7 +90,7 @@ def main():
     data = os.path.join(ROOT, 'bench', '.data', app, 'settings.json')
     saved = json.load(open(data)) if os.path.exists(data) else {}
     defaults = {s['key']: s.get('default') for s in spec['settings']}
-    raw = os.path.join(ROOT, '..', 'design', 'previews-src', app)
+    raw = os.path.join(ROOT, 'bench', '.data', 'previews-src', app)
     os.makedirs(raw, exist_ok=True)
     out = {}
     # a short lap of g first (brake, both turns, accelerate), so a G-meter shows a grip outline, not one wedge

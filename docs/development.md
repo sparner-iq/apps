@@ -14,6 +14,8 @@ engine unit ──► kit/runtime/readonly-diag.js ──┘  │
 centre screen ◄── shared/page.js ◄── app.json (settings)
 ```
 
+The `eva` files are the Evangelion-inspired set. Another set of themes gets files of its own beside them, and the engine and the page stay shared.
+
 - `main.js` starts the drawing at power-up. The page on the centre screen is only for settings.
 - `hud.js` reads a layout from `hud/layouts/`, turns it into layers, and sends only what changed.
 - Every theme has the same layout. Only its colours differ.
@@ -27,7 +29,8 @@ centre screen ◄── shared/page.js ◄── app.json (settings)
 | `apps/sparner_cluster_themes/hud/` | Made by the tools: layouts, fonts, previews, start screen. Don't edit by hand |
 | `shared/` | The drawing engine, from bimmer-lab/apps, and our `eva*.js` files |
 | `kit/` | cauliflowermossgrape's MGU App Kit: build, car signals, page |
-| `bench/` | The cluster simulator. [Its details](../bench/README.md) were written for other apps and a Mac |
+| `bench/` | The cluster simulator. [Its options](../bench/README.md) |
+| `docs/` | These guides and the pictures in them |
 | `tools/` | Makers of fonts, layouts, logo, start screen and previews |
 | `test/` | The test of warnings, cold start and page |
 | `mgu-repo.json` | Tells the Store how to build every app in `apps/` |
@@ -74,6 +77,7 @@ The simulator has no engine unit, so battery voltage, oil pressure and intake ai
 | The right panel's readings | `PAGES` in `shared/eva.js` | nothing |
 | Shapes and effects | `shared/eva_shaders.js` | `node tools/shader_budget.js` |
 | Start screen logo | a white and red PNG with a see-through background | `python3 tools/make_splash.py tools/logo/sparner_logo_white.png`, then `python3 tools/gen_eva.py` |
+| The app's icon | `tools/make_logo.py` | `python3 tools/make_logo.py` |
 | Start value of a setting | `default` in `app.json` | nothing |
 | Previews on the Themes page | | `python3 tools/previews.py sparner_cluster_themes 8078` with the simulator running |
 

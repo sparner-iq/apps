@@ -4,7 +4,7 @@
 
 Redraws the whole iDrive 7 instrument cluster. The first set is four Evangelion-inspired designs. Unofficial fan work, with no artwork, logos or fonts from the series.
 
-**Version 0.2.1 has only run in the simulator. Try it parked first, and check that BMW's warning lights stay visible.**
+**Version 0.2.2 has only run in the simulator. Try it parked first, and check that BMW's warning lights stay visible.**
 
 | MAGI (Comfort) | Unit-01 (Sport) |
 | --- | --- |
