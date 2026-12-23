@@ -1,0 +1,4 @@
+# For the Python tools in this folder: python3 -m pip install -r tools/requirements.txt
+# The app itself and kit/tools/build.py need nothing beyond Python.
+Pillow>=10
+fonttools>=4.40

@@ -53,22 +53,12 @@ Each has its own switch on the **Alerts** page, and most have a limit you can ch
 | Speed over | 120 km/h | no |
 | Intake air hot | 70 °C | no |
 
-There are none for doors, seat belts or the handbrake: we know of no iDrive 7 signal for them. BMW's own warnings stay on screen. These warnings are an extra, not a replacement.
+There are none for doors, seat belts or the handbrake: we know of no iDrive 7 signal for them. BMW shows its own. Our warnings are an extra, not a replacement.
 
 ## The status word
 
 With no warning, it follows the drive mode: 通常運転 normal operation (Comfort), 戦闘配置 battle stations (Sport), 節電運転 power saving (Eco Pro), 出撃準備 sortie standby (P), 後方注意 watch behind (R), 同期解除 sync released (N). It fades slowly and never blinks. **Japanese status word: Still** stops the movement.
 
-## Settings worth checking
+## Install and settings
 
-- **Sparner start screen:** the logo for about three seconds when the cluster starts. It is skipped if the car is already moving.
-- **Effects:** Full or Calm.
-- **Rev counter ends at** and **Redline:** set them to match the engine.
-- **Fuel tank size:** used for the fuel percentage.
-- **Units** start as km/h, °C and bar.
-
-## Install
-
-1. In the MGU Store, install **cluster-render** from `robertnisipeanu/idrive-apps`.
-2. Add `sparner-iq/apps` as a source and install Sparner Cluster Themes.
-3. If Cluster Themes is installed too, set it to **Off**: only one app can draw the cluster at a time.
+See the [user guide](../../docs/guide.md) and the [requirements](../../docs/requirements.md). In short: install **cluster-render** from `robertnisipeanu/idrive-apps`, then this app from `sparner-iq/apps`, and set any other cluster app to **Off**.
