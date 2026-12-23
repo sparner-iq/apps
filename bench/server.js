@@ -120,6 +120,8 @@ setInterval(() => {
     const now = Date.now();
     let any = false;
     layers.forEach((l) => {
+        // "time_fps": u_time, the seconds since the layer was made, set by the service
+        if (l.timeFps) { l.uniforms.u_time = { v: [(now - l.born) / 1000], type: null }; any = true; }
         if (!l.anims) return;
         Object.keys(l.anims).forEach((id) => {
             const a = l.anims[id], K = a.keys, last = K[K.length - 1][0];
@@ -272,7 +274,7 @@ const renderServer = net.createServer((sock) => {
                     nl.image = Buffer.alloc(m.iw * m.ih * 4);
                 } else if (m.kind === 'effect') {
                     if (!m.fs) return refuse('layer', m.ref, 'effect without fs');
-                    nl.fs = m.fs; nl.time = !!m.time; nl.binds = {};
+                    nl.fs = m.fs; nl.time = !!m.time; nl.timeFps = Number(m.time_fps) || 0; nl.born = Date.now(); nl.binds = {};
                     try {
                         const b = shaderBudget.layer(m.fs, nl.w, nl.h, m.target);
                         if (b.level !== 'ok') log('warn', 'layer ' + m.ref + ' (effect ' + nl.w + 'x' + nl.h + ') shader budget: ' + b.text);
@@ -384,7 +386,8 @@ const renderServer = net.createServer((sock) => {
                 return;
             }
             case 'stop': {
-                if (l && l.anims) delete l.anims[m.anim];
+                if (!l || !l.anims || !l.anims[m.anim]) return refuse('stop', m.ref, 'no such animation');   // as the service does
+                delete l.anims[m.anim];
                 return;
             }
             default:

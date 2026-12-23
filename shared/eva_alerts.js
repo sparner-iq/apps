@@ -17,6 +17,8 @@ const READY_MS = 10000, COLD_AGAIN_C = 20, COOLANT_OK_C = 70;
 const REST_MS = 2 * 3600000, REST_SHOW_MS = 120000;
 const TEST_MS = 2500;                // the page's test: each warning this long
 const isNum = (v) => typeof v === 'number' && isFinite(v);
+/** The car itself moves (the demo data's made-up drive doesn't count: it can run for a moment before the car answers). */
+const moving = (hud) => { const d = hud.car.data(); return !d.demo && d.speed > 3; };
 
 /** The warnings in the order they matter: id, the page's name, its limit setting, how long the reason must last (ms). */
 const ROWS = [
@@ -102,7 +104,7 @@ function now(hud, t) {
     const word = (id, x, more) => Object.assign({ id, text: WORDS[id].en.replace('{x}', x || '').trim(), level: WORDS[id].level, max: WORDS[id].level, warm: -1, ids: [] }, more);
     if (S.test) {
         const all = Object.keys(WORDS).filter((k) => WORDS[k].level > 0 && k !== 'reverse'), i = Math.floor((t - S.test) / TEST_MS);
-        if (i < all.length && !(hud.car.data().speed > 3)) return (S.out = word(all[i], 'TEST', { ids: [all[i]] }));
+        if (i < all.length && !moving(hud)) return (S.out = word(all[i], 'TEST', { ids: [all[i]] }));
         S.test = 0;
     }
     const list = [];
@@ -133,11 +135,11 @@ function now(hud, t) {
 
 /** The page's test: every warning in turn, only while the car stands. */
 function test(hud) {
-    if (hud.car.data().speed > 3) return false;
+    if (moving(hud)) return false;
     now(hud, Date.now());
     hud.evAlerts.test = Date.now();
     return true;
 }
 const testing = (hud) => !!(hud.evAlerts && hud.evAlerts.test);
 
-module.exports = { ROWS, keyOf, now, test, testing, volt, REST_MS };
+module.exports = { moving, ROWS, keyOf, now, test, testing, volt, REST_MS };

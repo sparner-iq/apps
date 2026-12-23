@@ -116,6 +116,7 @@ setInterval(() => {
     // mediaElapsed / mediaTotal in seconds, sent as ms
     // the BC button on the left stalk (de.bmw.body.Light, shared/bc_button.js): `bc` is the stalk number the car sends
     // (64 while BC is held, 0 let go), only when the POST carries it
+    if (typeof manual.turn === 'number') hu.feed('de.bmw.body.Light', 'StatusFunctionsIndicators', { controlIndicateDirection: manual.turn });
     if (typeof manual.bc === 'number') {
         hu.feed('de.bmw.body.Light', 'IndicatorSteeringColumn', { operationColumnStalks: manual.bc });
         hu.feed('de.bmw.body.Light', 'IndicatorSteeringColumnComplete', { operationColumnStalks: manual.bc });

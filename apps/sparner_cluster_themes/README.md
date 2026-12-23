@@ -4,7 +4,7 @@
 
 Redraws the whole iDrive 7 instrument cluster. The first set is four Evangelion-inspired designs. Unofficial fan work, with no artwork, logos or fonts from the series.
 
-**An early version: 0.2.4 ran on one car, 0.3.0 only in the simulator so far. Try it parked first, and check that BMW's warning lights stay visible.**
+**An early version: 0.3.0 ran on one car, 0.4.0 only in the simulator so far. Try it parked first, and check that BMW's warning lights stay visible.**
 
 After installing, BMW's own cluster stays until you pick a theme on the **Themes** page.
 
@@ -23,6 +23,19 @@ After installing, BMW's own cluster stays until you pick a theme on the **Themes
 - **Below:** outside temperature, battery voltage, average speed.
 
 A reading the car doesn't send shows `--`.
+
+The theme fills the whole display. In BMW's bottom strip only its gear letter and its seat belt and airbag lights stay visible.
+
+## It reacts to the drive
+
+![Hazard lights](../../docs/images/hazard.png)
+
+- **Turn signals:** amber cells run out from the rev counter on that side, and the panel's frame flashes.
+- **Hazards:** the same on both sides, with 非常点滅 as the status word.
+- **Accelerating:** the rev counter glows and lines rush outwards, with 全力出撃 when you push hard.
+- **Braking:** the lines run back in the warning colour.
+
+The turn signal effects and the driving effects each have a switch. **Effects: Calm** turns the driving effects off too.
 
 ## Map
 

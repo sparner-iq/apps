@@ -474,7 +474,7 @@ function cachedText(w, h, s, o) {
 }
 // settings that always rebuild (they pick another layout, change the theme's colours or what is placed where); every
 // other setting first tries _softSwitch, which swaps text in the layers already on the cluster
-const HARD_KEYS = ['revMax', 'hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace', 'gialloLeft', 'viaggioFace'];
+const HARD_KEYS = ['revMax', 'hudLayout', 'byMode', 'inComfort', 'inSport', 'inEco', 'keepStrip', 'coverGear', 'holiday', 'nightDim', 'redline', 'demo', 'mapInTheme', 'circuitMap', 'vetroRev', 'vetroBright', 'vetroRight', 'vetroCamTach', 'showBoost', 'vetroHv', 'gialloRight', 'gialloFace', 'gialloLeft', 'viaggioFace'];
 // (0.17.4: "Leave BMW's bottom strip clear" is gone. Since 0.17.0 every cluster theme ends above BMW's strip anyway;
 // its squeeze to 662 / 720 only lifted the theme off the bottoms of BMW's own gauges, car photo Nov 14 2026.)
 // settings that only change what a text shows (the next tick paints it), no rebuild
@@ -947,7 +947,8 @@ class HudApp {
     setting(key) {
         // "mapUp": not saved, the Waze map is showing inside the theme now (the setting on, waze.js says so)
         // a layout's "mapNotIn": the drive modes it keeps the map down in (Pista: its tyres in Sport and Sport+, the map in Comfort)
-        if (key === 'mapUp') return !!(this.waze && this.waze.up && this.ctx.settings.get('mapInTheme') === true)
+        // and not while the start screen is still to come or playing: the map would share the display's bandwidth with it
+        if (key === 'mapUp') return !!(this.waze && this.waze.up && !eva.busy(this) && this.ctx.settings.get('mapInTheme') === true)
             && !(this.mapNotIn && this.driveMode && this.mapNotIn.indexOf(this.driveMode) >= 0);
         // "mapHere": not saved, the map is up and this layout has a window for it now (a window with "holeIf" may be off)
         if (key === 'mapHere') return !!this.mapLayout && this.setting('mapUp');
@@ -1076,6 +1077,8 @@ class HudApp {
         // the BC button (bc_button.js): the left stalk's switches. Optional (app.json): read only, the cluster still does
         // its own BC step
         extra[BC_IF] = {
+            StatusFunctionsIndicators: (v) => eva.turnSignal(this, v),      // the turn signals and hazards, listened to only
+            StatusFunctionsIndicators2: (v) => eva.turnSignal(this, v),
             IndicatorSteeringColumn: (v) => this.bc.value(v),
             IndicatorSteeringColumnComplete: (v) => this.bc.value(v),
         };
@@ -1224,7 +1227,7 @@ class HudApp {
 
     /** Waze's map on the panel only while the setting is on and the theme shown has a map window. */
     _wazeWant() {
-        const on = !!(this.waze && this.started && this.setting('mapInTheme') === true && this.mapLayout);
+        const on = !!(this.waze && this.started && this.setting('mapInTheme') === true && this.mapLayout && !eva.busy(this));
         if (this.waze) this.waze.want(on);
         this._mapHost(on);
     }
@@ -2577,6 +2580,9 @@ class HudApp {
         // Nov 24 2026: the nested one dropped nothing yet made, the outer then made its layers too, 32 layers for 16)
         // runs once the current one ends
         if (this.rebuilding) { this.rebuildAgain = true; return; }
+        // nor under the start screen while it plays: it would be taken off and start over (eva.js splashTick rebuilds after it)
+        if (eva.playing(this) && this._layoutName() !== 'off') { this.rebuildLater = true; return; }
+        this.rebuildLater = false;
         this.rebuilding = true;
         try {
             let n = 0;
@@ -2858,7 +2864,7 @@ class HudApp {
             c = this._clientAt(this._connOf(w));
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h };
             if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : picImage(w), base));
-            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, base));
+            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, w.type === 'evsplash' ? { time_fps: 60 } : null, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
@@ -4061,7 +4067,7 @@ class HudApp {
 
     _tachUniform(x) {
         const w = x.w, rpm = this._raw('rpm'), f = (max) => (isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / max)) * 2000) / 2000 : 0);
-        if (w.type === 'evtach' || w.type === 'evsplash') return eva.tachUniform(this, x);
+        if (w.type === 'evtach' || w.type === 'evsplash' || w.type === 'evbase') return eva.tachUniform(this, x);
         if (w.type === 'cdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(T[6] * 1000)]]; }
         if (w.type === 'ldash') { const A = w.arc; return ['u_arcA', [A[4], A[5], A[6], f(A[7] * 1000)]]; }
         if (w.type === 'adash') { const Sc = w.scale; return ['u_scale', [Sc[0] - w.x, Sc[1] - w.x, Sc[2], f(Sc[2] * 1000)]]; }

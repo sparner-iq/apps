@@ -43,15 +43,19 @@ After that the theme starts with the car. The app only has to be opened to chang
 | In Sport | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-01 (purple and green) |
 | In Eco Pro | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-00 (blue and white) |
 | Sparner start screen | On, Off | On |
-| Start screen waits for the cluster | 0 to 10 seconds | 3 seconds |
 | Effects | Full (waves, glow, start animation) / Calm | Full (waves, glow, start animation) |
+| Turn signal and hazard effects | On, Off | On |
+| Accelerating and braking effects | On, Off | On |
 | Japanese status word | Soft (fades slowly) / Still | Soft (fades slowly) |
 | Right panel starts on | Oil, water, boost / Intake, oil pressure, battery / G forces, 0-100 time | Oil, water, boost |
 | Leave BMW's bottom strip clear | On, Off | Off |
+| Cover BMW's gear letter too | On, Off | Off |
 
-**Start screen waits for the cluster**: while the car starts, BMW's gauges and messages take the screen back for a moment. The logo waits, on a black screen, until the display has been ours for that long. Raise it if the logo is still interrupted.
+**Effects** on Calm also turns off the accelerating and braking effects. The turn signal effects have only their own switch.
 
-**Leave BMW's bottom strip clear** takes away our lowest row. Use it if something of BMW's sits on top of that row.
+**Leave BMW's bottom strip clear** takes away our lowest row and shows all of BMW's strip.
+
+**Cover BMW's gear letter too**: normally BMW's own gear letter stays visible in the bottom row. On some cars BMW answers a covered gear letter with a black box over the right panel. If you see one, turn this off again. The seat belt and airbag lights are never covered.
 
 ### Map
 
@@ -145,6 +149,8 @@ Look at the status line on the app's page first.
 | Wrong clock | Set **Time zone** |
 | The phone map doesn't show | Start navigation on the phone. Then check **Status** in Maps on cluster: it must say **Patched**. Its [own help](https://github.com/robertnisipeanu/idrive-apps/tree/main/apps/robertn_waze_cluster#if-the-map-doesnt-show) goes further |
 | BMW's own map doesn't show | In the car's settings, set **Instrument cluster > Central display area** to **Map view** |
-| It is distracting | Set **Effects** to Calm and **Japanese status word** to Still |
+| A black box over the right panel | Turn off **Cover BMW's gear letter too**. If it stays, turn on **Leave BMW's bottom strip clear** |
+| Nothing happens with the turn signals | The car may not send them to the head unit. Send the log: its "turn signal" lines show what came |
+| It is distracting | Turn off the turn signal and the accelerating effects, set **Effects** to Calm and **Japanese status word** to Still |
 
 For logs, open **Settings → Logs** on the Store's phone page. Check them for private names before sharing.

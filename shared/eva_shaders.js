@@ -8,6 +8,9 @@ precision mediump float;
 varying vec2 v_uv;
 uniform vec2 u_size;
 float cov(float d) { return clamp(0.5 - d, 0.0, 1.0); }
+uniform vec4 u_live;    // the tunnel's phase, the pull 0..1, the braking 0..1
+uniform vec3 u_turn;    // the indicators: left, right 0 / 1, the flash 0..1
+const vec3 AMBER = vec3(1.0, 0.62, 0.04);
 `;
 
 const EVBASE = HEAD + `
@@ -23,7 +26,8 @@ uniform vec3 u_hot;
 uniform vec3 u_mid;
 uniform vec4 u_hole;    // the map's window (x, y, w, h; an octagon in it), w 0: none
 uniform vec4 u_fx;      // not used, the wave's colour 0..3, the grid's drift 0..1, its glow
-uniform float u_wave;   // the wave 0..1, -1 none (played by the renderer, eva.js play)
+uniform float u_wave;   // the wave 0..1, -1 none
+uniform vec4 u_gap;     // BMW's bottom strip: the warning lights' place, then the gear letter's (x from, to), never drawn over
 uniform vec2 u_st;      // the warm-up 0..1 (-1: warm), the right panel's page 0..2
 
 // a box with its corners cut: distance to its edge
@@ -53,6 +57,21 @@ void main() {
     vec3 fc = u_fx.y < 0.5 ? u_acc : u_fx.y < 1.5 ? u_mid : u_fx.y < 2.5 ? u_hot : vec3(0.35, 1.0, 0.59);
     float wr = 1.0 - abs(length(id - vec2(960.0, 410.0)) - 200.0 - u_wave * 1000.0) / 150.0;
     c += fc * clamp(wr, 0.0, 1.0) * step(0.0, u_wave) * (1.0 - u_wave) * (0.25 + 0.5 * cell) * (0.5 + 0.5 * rnd);
+    // pulling away: octagons rush out of the rev counter and streaks of light past it; braking: they run back in, red
+    vec2 oq = abs(p - vec2(960.0, 410.0));
+    float od = max(max(oq.x, oq.y), (oq.x + oq.y) * 0.70711), mv = max(u_live.y, u_live.z) * (1.0 - 0.72 * smoothstep(588.0, 604.0, p.y)), ofd = smoothstep(236.0, 262.0, od);
+    vec3 mc = mix(u_acc, u_hot, u_live.z);
+    float oi = (od - 236.0) / 74.0 - u_live.x, of_ = fract(oi), oc = smoothstep(0.62, 1.0, of_) * step(of_, 0.985);
+    c += mc * (oc * oc * 0.75 + cov(abs(of_ - 0.97) * 74.0 - 1.2)) * mv * ofd * (1.0 - smoothstep(500.0, 1000.0, od)) * 0.8;
+    float an = atan(p.y - 410.0, p.x - 960.0) * 28.648, ai = floor(an), ar = fract(sin(ai * 12.99) * 437.58);
+    float st0 = fract(length(p - vec2(960.0, 410.0)) / 620.0 - u_live.x * (0.32 + 0.25 * ar) + ar * 7.0);
+    float sk = smoothstep(0.62, 0.98, st0) * step(st0, 0.985) * smoothstep(0.5, 0.0, abs(fract(an) - 0.5) * (1.6 + 4.0 * ar)) * step(0.35, ar);
+    c += mix(mc, vec3(1.0), 0.35) * sk * mv * mv * ofd * smoothstep(250.0, 520.0, od) * 0.9;
+    // the indicators: amber chevrons of cells run out from the rev counter on that side
+    float tl = p.x < 960.0 ? u_turn.x : u_turn.y, tf = u_turn.z, tv = abs(id.x - 960.0) + abs(id.y - 370.0) * 0.8;
+    float front = 180.0 + tf * 1500.0, tb = step(tv, front) * exp(-max(0.0, front - tv) / 330.0) * (1.0 - smoothstep(0.72, 1.0, tf)) * tl * smoothstep(150.0, 330.0, abs(id.x - 960.0)) * step(236.0, od);
+    c = mix(c, AMBER, tb * (0.2 + 0.6 * cell) * 0.85 * (1.0 - 0.6 * step(596.0, p.y)));
+    float tp = tl * smoothstep(0.0, 0.12, tf) * (1.0 - smoothstep(0.42, 0.62, tf));      // the frame's flash
     // while an alert is on: the cells at the edges stay lit in its colour
     c += u_hot * step(1.5, u_barV.w) * step(u_barV.w, 2.5) * cell * (0.1 + 0.25 * rnd) * smoothstep(700.0, 960.0, abs(id.x - 960.0));
     // the panels: a dark plate, a fine edge, heavier corners
@@ -60,15 +79,18 @@ void main() {
     vec4 bx = m < 0.5 ? u_left : u_right;
     float d = cut(p, bx, 26.0);
     vec2 mid = (bx.xy + bx.zw) * 0.5, hf = (bx.zw - bx.xy) * 0.5, e = hf - abs(p - mid);
-    c = mix(c, u_acc * 0.035, cov(d));
-    c = mix(c, u_acc * 0.5, cov(abs(d + 1.0) - 0.8));
-    c = mix(c, u_acc, cov(abs(d + 2.0) - 2.0) * step(e.x, 58.0) * step(e.y, 58.0));
+    c = mix(c, u_acc * 0.035 + AMBER * tb * 0.16 * cell + mc * mv * oc * 0.10, cov(d));
+    c += mix(mc * mv * 0.35, AMBER * 0.6, tl) * max(tp, mv * (1.0 - tl)) * exp(-abs(d) * 0.10);
+    vec3 ec = mix(mix(u_acc, mc, mv), AMBER, tp);
+    c = mix(c, ec * (0.5 + 0.5 * max(tp, mv)), cov(abs(d + 1.0) - 0.8 - tp));
+    c = mix(c, ec, cov(abs(d + 2.0) - 2.0) * step(e.x, 58.0) * step(e.y, 58.0));
     // hazard stripes along the top of the word's panel, in the warning's colour while one is on (they drift then); while the
     // engine warms up the same strip fills up with it
     float hz = m * cov(abs(p.y - bx.y - 14.0) - 5.0) * step(bx.x + 40.0, p.x) * step(p.x, bx.z - 40.0), lv = u_barV.w;
     vec3 hc = lv > 2.5 ? vec3(0.35, 1.0, 0.59) : lv > 1.5 ? u_hot : lv > 0.5 ? u_mid : u_acc;
     float run = step(0.5, lv) * step(lv, 2.5) * u_fx.z * 160.0, st = step(10.0, mod(p.x + p.y - run, 20.0));
     float amt = lv > 0.5 ? 1.0 : 0.55;
+    if (u_turn.x * u_turn.y > 0.5) { hc = AMBER; amt = 0.35 + 0.65 * tp; }
     if (u_st.x > -0.5 && lv < 0.5) { st = 1.0; hc = u_mid; amt = p.x < mix(bx.x + 40.0, bx.z - 40.0, u_st.x) ? 1.0 : 0.18; }
     c = mix(c, hc * amt, hz * st);
     // the page shown of the three, at the panel's foot
@@ -88,6 +110,7 @@ void main() {
     // the map's window
     vec2 hq = abs(p - u_hole.xy - u_hole.zw * 0.5);
     float al = u_hole.z > 0.0 ? 1.0 - cov(max(max(hq.x, hq.y), (hq.x + hq.y) * 0.70711) - u_hole.z * 0.5) : 1.0;
+    al *= 1.0 - step(660.0, p.y) * max(step(u_gap.x, p.x) * step(p.x, u_gap.y), step(u_gap.z, p.x) * step(p.x, u_gap.w));
     gl_FragColor = vec4(c, al);
 }
 `;
@@ -97,7 +120,7 @@ uniform vec4 u_tach;    // centre x, y, the ring's outer apothem, revs 0..1 of t
 uniform vec4 u_cfg;     // the scale's thousands, red from, caution from (0..1)
 uniform vec2 u_shift;   // the shift light's count 0..1 (its blink is not used: the ring turns red and stays red)
 uniform float u_load;   // engine load 0..1: how bright the inner octagons are
-uniform float u_rip;    // the ripple 0..1 of a gear change, -1 none (played by the renderer, eva.js play)
+uniform float u_rip;    // the ripple 0..1 of a gear change, -1 none
 uniform float u_sweep;  // the start's rev sweep 0..1 (the same)
 uniform vec4 u_fx;      // not used, a map shows inside 0 / 1, the last pull's peak, its brightness
 uniform vec3 u_acc;
@@ -126,6 +149,7 @@ void main() {
     rc = mix(rc, vec3(1.0), lead * 0.65);
     // the glow round the lit part, then the band, then the last pull's peak
     float gl = lit * on * exp(-max(0.0, abs(d - R + W * 0.5) - W * 0.5) * 0.16) * (0.3 + 0.35 * u_load);
+    gl += lit * on * u_live.y * exp(-max(0.0, abs(d - R + W * 0.5) - W * 0.5) * 0.09) * 0.45;
     c = z; al = gl;
     c = mix(c, rc, ring); al = max(al, ring);
     float pk = cov(abs(at - u_fx.z) * n * px - 4.0) * ring * u_fx.w;
@@ -136,10 +160,10 @@ void main() {
     c = mix(c, at > u_cfg.y ? u_hot : u_acc, o); al = max(al, o);
     // the inner octagons (the light barrier), spreading out and brightening with the load
     if (d < R - W - 8.0) {
-        float r = d / (R - W - 8.0), ln = cov(abs(mod(d, 26.0) - 13.0) - 0.8), edge = cov(abs(d - R + W + 10.0) - 1.0) * 0.6;
+        float r = d / (R - W - 8.0), ln = cov(abs(mod(d - u_live.x * 52.0, 26.0) - 13.0) - 0.8 - u_live.y * 0.8), edge = cov(abs(d - R + W + 10.0) - 1.0) * 0.6;
         // a gear change sends a bright octagon outwards
         float rp = max(0.0, 1.0 - abs(r - 0.25 - 0.8 * u_rip) / 0.09) * step(0.0, u_rip) * (1.0 - u_rip);
-        vec3 ic = mix(u_acc, u_hot, full);
+        vec3 ic = mix(u_acc, u_hot, max(full, u_live.z));
         if (u_fx.y > 0.5) {
             // over a map: the edge, the ripple faintly and a dark foot for the gear
             float foot = smoothstep(R - 112.0, R - 94.0, p.y) * 0.82;
@@ -147,7 +171,7 @@ void main() {
             al = max(foot, max(edge, rp * 0.4));
         } else {
             ln *= 1.0 - step(q.x, 160.0) * step(abs(p.y - R + 112.0), 26.0);      // not through the synchro rate
-            float v = ln * smoothstep(0.62, 1.0, r) * (0.10 + 0.55 * u_load) + 0.05 * u_load * r * r;
+            float v = ln * smoothstep(0.62, 1.0, r) * (0.10 + 0.45 * u_load + 0.6 * max(u_live.y, u_live.z)) + 0.05 * u_load * r * r;
             c = ic * (v + edge + rp * 0.55 * (1.0 - step(q.x, 160.0) * step(abs(p.y - R + 112.0), 26.0))); al = 1.0;
         }
     }
@@ -183,13 +207,16 @@ void main() {
 `;
 const EVSPLASH = HEAD + `
 uniform sampler2D u_pic;    // the logo's white parts, under them its red ones
+uniform float u_gear;       // 1: BMW's gear letter stays uncovered
 uniform vec4 u_box;         // where it goes: x, y, w, h
-uniform float u_t;          // the time 0..1 (played by the renderer, eva.js play)
+uniform float u_time;       // seconds since the layer was made, kept by cluster-render
+uniform float u_at;         // u_time as it starts to play (9999: not yet)
+uniform float u_t;          // the seconds played as eva.js counts them, a little behind
 uniform vec3 u_acc;
 
 void main() {
     vec2 p = v_uv * u_size, q = (p - u_box.xy) / u_box.zw;
-    float t = u_t * 3.4;                                                   // seconds
+    float t = max(u_t, u_time - u_at);                                              // seconds
     vec3 red = vec3(0.969, 0.216, 0.094);
     // the themes' hex grid
     vec2 s = vec2(64.0, 110.85), a = mod(p, s) - s * 0.5, b = mod(p + s * 0.5, s) - s * 0.5;
@@ -219,8 +246,8 @@ void main() {
     float open = (t - 2.58) / 0.8 * 1.5 - far / 1100.0 - rnd * 0.25;
     float al = 1.0 - smoothstep(0.0, 0.12, open);
     c += u_acc * smoothstep(-0.12, 0.0, open) * al * 0.6 * step(2.58, t);
-    // BMW's gear and programme block and its warning lights in the bottom strip are never covered
-    al *= 1.0 - step(660.0, p.y) * max(step(1214.0, p.x) * step(p.x, 1525.0), step(486.0, p.x) * step(p.x, 692.0));
+    // BMW's warning lights in the bottom strip are never covered, its gear letter only when asked to
+    al *= 1.0 - step(660.0, p.y) * max(step(1388.0, p.x) * step(p.x, 1456.0) * u_gear, step(503.0, p.x) * step(p.x, 692.0));
     gl_FragColor = vec4(c, al);
 }
 `;

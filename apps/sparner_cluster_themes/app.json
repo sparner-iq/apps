@@ -2,7 +2,7 @@
   "id": "sparner_cluster_themes",
   "title": "Sparner Cluster Themes",
   "description": "Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work)",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "SPCT",
@@ -115,6 +115,8 @@
       "_optional": "the car switching off: no new layer while it does (cluster-render's switch-off guard)"
     },
     "de.bmw.body.Light": {
+      "StatusFunctionsIndicators": "s",
+      "StatusFunctionsIndicators2": "s",
       "IndicatorSteeringColumn": "s",
       "IndicatorSteeringColumnComplete": "s",
       "_optional": "the BC button on the left stalk turns the right panel's page"
@@ -275,24 +277,6 @@
       "default": true
     },
     {
-      "key": "splashDelay",
-      "label": "Start screen waits for the cluster",
-      "type": "number",
-      "unit": "s",
-      "default": 3,
-      "steps": [
-        0,
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        8,
-        10
-      ]
-    },
-    {
       "key": "fx",
       "label": "Effects",
       "type": "choice",
@@ -307,6 +291,18 @@
           "Calm"
         ]
       ]
+    },
+    {
+      "key": "turnFx",
+      "label": "Turn signal and hazard effects",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "driveFx",
+      "label": "Accelerating and braking effects",
+      "type": "bool",
+      "default": true
     },
     {
       "key": "panelPage",
@@ -367,6 +363,12 @@
     {
       "key": "keepStrip",
       "label": "Leave BMW's bottom strip clear",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "coverGear",
+      "label": "Cover BMW's gear letter too",
       "type": "bool",
       "default": false
     },

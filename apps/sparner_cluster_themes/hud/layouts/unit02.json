@@ -3,6 +3,7 @@
  "name": "Unit-02",
  "theme": "unit02",
  "bcPages": 3,
+ "mapLive": true,
  "_about": "made by tools/gen_eva.py: edit that",
  "widgets": [
   {
@@ -34,7 +35,7 @@
    "x": 0,
    "y": 0,
    "w": 1920,
-   "h": 660,
+   "h": 720,
    "left": [
     150,
     150,
@@ -67,6 +68,14 @@
    "holeInset": 0,
    "holeWhen": "mapUp",
    "holeAlso": "bmwMap",
+   "lights": [
+    503,
+    692
+   ],
+   "gear": [
+    1388,
+    1456
+   ],
    "card": {
     "x": 960,
     "top": 266,
@@ -1441,6 +1450,22 @@
    "rate": 1000
   },
   {
+   "id": "gear_l",
+   "type": "text",
+   "z": 5,
+   "x": 1320,
+   "y": 678,
+   "w": 60,
+   "h": 27,
+   "text": "GEAR",
+   "font": "ev_lab",
+   "color": "dim",
+   "align": "right",
+   "stripRow": "l",
+   "rate": 60000,
+   "toggle": "!coverGear"
+  },
+  {
    "id": "avg_l",
    "type": "text",
    "z": 5,
@@ -1482,36 +1507,6 @@
    "font": "ev_lab",
    "color": "dim",
    "align": "right",
-   "stripRow": "r"
-  },
-  {
-   "id": "strip_l",
-   "type": "fill",
-   "z": 0,
-   "x": 0,
-   "y": 660,
-   "w": 1214,
-   "h": 60,
-   "color": "bg",
-   "stripRow": "l",
-   "hole": [
-    486,
-    650,
-    206,
-    80
-   ],
-   "holeInset": 0,
-   "holeWhen": true
-  },
-  {
-   "id": "strip_r",
-   "type": "fill",
-   "z": 0,
-   "x": 1525,
-   "y": 660,
-   "w": 395,
-   "h": 60,
-   "color": "bg",
    "stripRow": "r"
   }
  ]

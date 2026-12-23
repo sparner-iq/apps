@@ -22,6 +22,8 @@ const WORDS = {
     neutral: { jp: '同期解除', en: 'SYNC RELEASED', level: 0 },
     reverse: { jp: '後方注意', en: 'WATCH BEHIND', level: 1 },
     boot: { jp: '起動開始', en: 'SYNCHRO START', level: 0 },
+    hazard: { jp: '非常点滅', en: 'HAZARD LIGHTS', level: 1 },
+    power: { jp: '全力出撃', en: 'FULL POWER', level: 0 },
     // the cold start
     cold: { jp: '暖機運転', en: 'WARMING UP {x}', level: 0 },
     ready: { jp: '準備完了', en: 'WARM: READY TO DRIVE', level: 3 },

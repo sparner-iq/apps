@@ -1,6 +1,6 @@
 # Requirements
 
-What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.3.0, December 2026.
+What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.4.0, December 2026.
 
 ## Car
 
@@ -45,7 +45,7 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 
 ## What the app must do
 
-"Simulator" means checked there. "Car" means seen working in a video of one car with 0.2.4, on 23 December 2026.
+"Simulator" means checked there. "Car" means seen working in a video of one car with 0.2.4 or 0.3.0, on 23 December 2026.
 
 | # | Requirement | State |
 | --- | --- | --- |
@@ -57,22 +57,24 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 | 6 | Show a map in the rev counter | Car |
 | 7 | Show common warnings, each with its own switch | Simulator, 12 warnings |
 | 8 | Show the cold start and say when the engine is warm | Simulator |
-| 9 | Show the Sparner logo when the cluster starts, never while driving | Car, but it was interrupted. The fix in 0.3.0 needs a car |
-| 10 | Leave the places of BMW's warning lights uncovered | Seat belt and airbag lights measured in the video, the fix in 0.3.0 needs a car |
+| 9 | Show the Sparner logo when the cluster starts, never while driving | Car, but interrupted in 0.2.4 and black in 0.3.0. The fix in 0.4.0 needs a car |
+| 10 | Leave the places of BMW's warning lights uncovered | Car, seat belt and airbag lights (0.3.0) |
 | 11 | Never write to a control unit | Done, enforced in `kit/runtime/readonly-diag.js` |
 | 12 | Show `--` for a reading the car doesn't send, and never warn about it | Test and simulator |
-| 13 | Keep everything clear of the driver camera above the cluster | Measured in the video, test and simulator |
+| 13 | Keep everything clear of the driver camera above the cluster | Car (0.3.0) |
 | 14 | Draw nothing until the driver picks a theme | Test and simulator |
+| 15 | Fill the whole display, BMW's bottom strip too, except its warning lights and gear letter | Simulator |
+| 16 | React to turn signals, hazards, accelerating and braking, each kind with its own switch | Simulator, the turn signals' data has not been seen on a car |
 
 ### Technical limits
 
 | Limit | Value | Now |
 | --- | --- | --- |
 | Layers per connection to cluster-render | 8 | None over it |
-| Layers in total, all apps together | 32 | 15 with the start screen, 14 after |
-| Picture memory, all apps together | 16 MiB | 9.9 MiB with the start screen, 8.6 after |
+| Layers in total, all apps together | 32 | 13 with the start screen, 12 after |
+| Picture memory, all apps together | 16 MiB | 9.1 MiB with the start screen, 7.9 after |
 | JavaScript | What Node 8.16.2 understands: no `?.` or `??` | Checked |
-| Characters in the status words | 64 different ones | 57 |
+| Characters in the status words | 64 different ones | 62 |
 
 ### Not included
 

@@ -19,10 +19,11 @@ const HOOD = [
 /* BMW's black box over x 1406..1597, y 342..419 (Nov 5 2026 photos) is not checked any more (Nov 15 2026): BMW draws it only
  * while a theme covers its gear letter in the bottom strip, and every theme leaves that letter uncovered (genlib GEAR_WIN).
  * Since Nov 28 2026 the strip covers leave x 1214..1525 clear, BMW's whole gear and drive programme block on the M3 / M4
- * (G80 / G82): covering part of it gave those cars black boxes (found by jsalicru/apps). */
+ * (G80 / G82): covering part of it gave those cars black boxes (found by jsalicru/apps). Sparner Cluster Themes leaves only
+ * the letter clear, x 1388..1456 (its P is at x 1397..1425 on a video of Dec 23 2026). */
 /** BMW's warning lights in its bottom strip: the seat belts (the driver's at x 587..626) and the airbag, measured on a
  *  video of Dec 23 2026. A theme leaves them uncovered: [x0, y0, x1, y1]. */
-const BELT = [490, 663, 688, 700];
+const BELT = [503, 663, 688, 700];
 /** The part of the 800x480 HUD target seen through the windshield: BMW's own height-adjust frame (car photo Nov 7,
  *  measured Nov 9 2026) spans x 117..681, y ~85..395. The Nov 5 grid photo's right edge (x 600) was the phone's angle. */
 const HUD_WINDOW = { x: 120, y: 100, w: 560, h: 280 };

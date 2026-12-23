@@ -12,7 +12,7 @@ import os
 APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'apps', 'sparner_cluster_themes', 'hud')
 NAMES = {'magi': 'MAGI', 'unit01': 'Unit-01', 'unit00': 'Unit-00', 'unit02': 'Unit-02'}
 
-W, H = 1920, 660                    # BMW's own strip is under 660
+W, H = 1920, 720                    # the whole display; BMW's own strip is under 660
 # the rev counter: centre, the octagon's apothem. Its top numbers stay under the driver camera (visible.CAMERA: x 750-1170,
 # down to y 148); the cars without one get the same picture
 CX, CY, R = 960, 410, 224
@@ -21,7 +21,8 @@ LEFT = (150, 150, 620, 590)         # the panels: x0, y0, x1, y1 (the hood hides
 RIGHT = (1300, 150, 1770, 590)
 PAD = 34
 SYNC = R - 112                      # the synchro rate under the gear (eva_shaders.js leaves its lines out there)
-LIGHTS = (486, 692)                 # BMW's warning lights in its strip (seat belts, airbag: visible.BELT): never covered
+LIGHTS = (503, 692)                 # BMW's warning lights in its strip (seat belts, airbag: visible.BELT): never covered
+GEAR = (1388, 1456)                 # BMW's gear letter there: covered only with "Cover BMW's gear letter too"
 ROW0, ROW = 378, 74                 # the right panel's readings: the first one's middle, the step
 WORD = (398, 104)                   # the status word's size
 
@@ -45,7 +46,7 @@ def build(name):
     ws.append(dict(id='base', type='evbase', z=0, demoAt=[740, 632], x=0, y=0, w=W, h=H, left=LEFT, right=RIGHT,
                    fuel=[lx0, lx1, 438], rows=[rx0, rx1, ROW0 + 28, ROW],
                    # the phone's map (Maps on cluster) in the rev counter: its square, and the place for its turn card
-                   hole=[CX - MAP, CY - MAP, 2 * MAP, 2 * MAP], holeInset=0, holeWhen='mapUp', holeAlso='bmwMap',
+                   hole=[CX - MAP, CY - MAP, 2 * MAP, 2 * MAP], holeInset=0, holeWhen='mapUp', holeAlso='bmwMap', lights=LIGHTS, gear=GEAR,
                    card=dict(x=CX, top=CY - MAP + 40, w=230, bottom=CY + 108)))
     B = R + 16
     ws.append(dict(id='tach', type='evtach', z=1, x=CX - B, y=CY - B, w=2 * B, h=2 * B, tach=[CX, CY, R]))
@@ -105,9 +106,10 @@ def build(name):
     text('volt', rx1 - 22, 625, 80, '{{evaVolt}}', 'ev_val', 'fg', 'right', rate=1000)
     text('volt_u', rx1, 628, 20, 'V', 'ev_lab', 'dim', 'right', rate=60000)
 
-    # over BMW's strip: power and torque, the four tyres, the average speed ("Leave BMW's bottom strip clear" takes them away)
+    # over BMW's strip: power and torque, the four tyres, the gear letter's label, the average speed ("Leave BMW's bottom strip
+    # clear" takes them away)
     def strip(id_, x, y, w, t, f, color='fg', align='left', **kw):
-        text(id_, x, y, w, t, f, color, align, stripRow='l' if x < 1300 else 'r', **kw)
+        text(id_, x, y, w, t, f, color, align, stripRow='l' if x < GEAR[0] else 'r', **kw)
     S = 690
     strip('pow_l', lx0, S, 58, '出力', 'ev_jp', 'dim', rate=60000)
     strip('pow', lx0 + 142, S - 1, 80, '{{power}}', 'ev_val', 'fg', 'right', rate=200)
@@ -118,14 +120,11 @@ def build(name):
     for i, k in enumerate(('FL', 'FR', 'RL', 'RR')):
         strip('ty%d_l' % i, 794 + i * 105, S + 1, 26, k, 'ev_lab', 'dim', rate=60000)
         strip('ty%d' % i, 824 + i * 105, S - 1, 66, '{{tyreP:%s}}' % k, 'ev_val', 'fg', rate=1000)
+    strip('gear_l', GEAR[0] - 8, S + 2, 60, 'GEAR', 'ev_lab', 'dim', 'right', rate=60000, toggle='!coverGear')
     strip('avg_l', 1560, S, 58, '平均', 'ev_jp', 'dim', rate=60000)
     strip('avg', rx1 - 54, S - 1, 66, '{{avgSpeed}}', 'ev_val', 'fg', 'right', rate=1000)
     strip('avg_u', rx1, S + 2, 48, '{{u:speed}}', 'ev_lab', 'dim', 'right')
 
-    # BMW's strip is covered but for its warning lights and its gear and programme block (covering that makes BMW draw black boxes)
-    ws.append(dict(id='strip_l', type='fill', z=0, x=0, y=660, w=1214, h=60, color='bg', stripRow='l',
-                   hole=[LIGHTS[0], 650, LIGHTS[1] - LIGHTS[0], 80], holeInset=0, holeWhen=True))
-    ws.append(dict(id='strip_r', type='fill', z=0, x=1525, y=660, w=395, h=60, color='bg', stripRow='r'))
     # the start screen, over everything until it has played (the logo's shape: tools/make_splash.py)
     bw = 1120
     bh = round(bw * SPLASH[1] / SPLASH[0])
@@ -139,7 +138,7 @@ def build(name):
             w['conn'] = 1
         elif w['x'] > 1260 and w['type'] in ('text', 'evword'):
             w['conn'] = 2
-    return {'schemaVersion': 2, 'name': NAMES[name], 'theme': name, 'bcPages': 3, '_about': 'made by tools/gen_eva.py: edit that', 'widgets': ws}
+    return {'schemaVersion': 2, 'name': NAMES[name], 'theme': name, 'bcPages': 3, 'mapLive': True, '_about': 'made by tools/gen_eva.py: edit that', 'widgets': ws}
 
 
 for n in NAMES:

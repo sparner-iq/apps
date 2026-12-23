@@ -102,6 +102,8 @@ def main():
             time.sleep(0.12)
     post(port, '/signals', {'mode': 'manual', 'values': SIGNALS})
     post(port, '/setting', {'key': 'byMode', 'value': False})
+    if 'driveFx' in defaults:        # no braking lines in them
+        post(port, '/setting', {'key': 'driveFx', 'value': False})
     if 'nightDim' in defaults:       # the pictures show the day colours, whatever the time
         post(port, '/setting', {'key': 'nightDim', 'value': 'off'})
     if 'hudTheme' in defaults:       # HUD Widgets: the day colours too (Auto shot after sunset came out Night)
@@ -119,7 +121,7 @@ def main():
                 out[name]['full'] = pack(whole, sz['full'])
             print('  %s: %s' % (name, ', '.join('%s %d KB' % (k, len(v['z']) // 1024) for k, v in out[name].items())))
     finally:
-        for k in ('hudLayout', 'byMode', 'nightDim', 'hudTheme'):
+        for k in ('hudLayout', 'byMode', 'driveFx', 'nightDim', 'hudTheme'):
             if k not in defaults:
                 continue
             post(port, '/setting', {'key': k, 'value': saved.get(k, defaults.get(k))})

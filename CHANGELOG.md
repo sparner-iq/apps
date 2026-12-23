@@ -2,6 +2,17 @@
 
 ## Sparner Cluster Themes
 
+### 0.4.0, 23 December 2026
+
+Checked in the simulator only.
+
+- The theme fills the whole display. BMW's bottom strip is covered, except its gear letter and its seat belt and airbag lights. New setting **Cover BMW's gear letter too**
+- Turn signals and hazards: amber cells run out from the rev counter on that side, and the panel frames flash
+- Accelerating: the rev counter glows and lines rush outwards. Braking: they run back in the warning colour
+- New settings **Turn signal and hazard effects** and **Accelerating and braking effects**
+- Fixed: the start screen stayed black on the car. It now plays as soon as the display is ours, and the waiting time and its setting are gone
+- The map loads after the start screen, so it no longer slows it down
+
 ### 0.3.0, 23 December 2026
 
 After the first video from a car. The fixes were checked in the simulator only.
