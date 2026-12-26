@@ -146,6 +146,11 @@ for (let i = 0; i <= 32; i++) SWEEP.push([Math.round(BOOT_MS * 0.85 * i / 32), M
 
 function revMax(hud) { return Number(hud.setting('revMax')) || 8; }
 
+/** The start's rev sweep now, 0..1 (0: none runs). */
+function sweep(hud, now) { starting(hud); const k = boot(hud, now) / 0.85; return k > 0 && k < 1 ? Math.round(Math.sin(k * Math.PI) * 1000) / 1000 : 0; }
+/** The indicators for a shader: [left, right, the flash 0..1]. */
+function turnNow(hud, now) { const T = turning(hud); return [T.l ? 1 : 0, T.r ? 1 : 0, T.l || T.r ? Math.round((now - T.at) % TURN_MS / TURN_MS * 100) / 100 : 0]; }
+
 /** The state of the start and the effects, made with the first layout after the app starts or the car wakes up (restart). */
 function starting(hud) {
     if (hud.evFx) return hud.evFx;
@@ -206,6 +211,19 @@ function splashTick(hud, x, now) {
     }), 300);
 }
 
+/** A start screen's own state and uniforms (Takumi's too): a: its logo's asset. */
+function splashCreate(hud, x, a) {
+    const S = starting(hud), c = x.c, ref = x.ref;
+    if (!S.from) S.made = Date.now();
+    x.mask = a;
+    c.uniform(ref, 'u_gear', [hud.setting('coverGear') === true ? 0 : 1]);
+    c.uniform(ref, 'u_box', x.w.box);
+    c.uniform(ref, 'u_acc', lin(hud.theme.accent));
+    c.uniform(ref, 'u_t', [0]);
+    c.uniform(ref, 'u_at', [9999]);
+    x.made = Date.now(); x.sent = 0;
+}
+
 function create(hud, x) {
     const w = x.w, c = x.c, ref = x.ref, t = hud.theme;
     starting(hud);
@@ -244,16 +262,9 @@ function create(hud, x) {
         c.uniform(ref, 'u_sweep', [0]);
         x.lastTach = null; x.lastShift = null;
     } else if (w.type === 'evsplash') {
-        const a = hud._maskAsset(w.pic, x.ci), S = starting(hud);
-        if (!S.from) S.made = Date.now();
-        x.mask = a;
+        const a = hud._maskAsset(w.pic, x.ci);
         if (a) c.bind(ref, 'u_pic', a.ref);
-        c.uniform(ref, 'u_gear', [hud.setting('coverGear') === true ? 0 : 1]);
-        c.uniform(ref, 'u_box', w.box);
-        c.uniform(ref, 'u_acc', lin(t.accent));
-        c.uniform(ref, 'u_t', [0]);
-        c.uniform(ref, 'u_at', [9999]);
-        x.made = Date.now(); x.sent = 0;
+        splashCreate(hud, x, a);
     } else if (w.type === 'evword') {
         const a = hud._atlasSpaced(w.font, x.ci);
         x.atlas = a;
@@ -331,7 +342,7 @@ function needs(hud, P) {
 /** The rev counter's per-frame uniform, as _tachUniform's others: [name, vec4 with the revs last]. */
 function tachUniform(hud, x) {
     const now = Date.now(), S = starting(hud), live = lively(hud);
-    if (x.w.type === 'evsplash') { splashTick(hud, x, now); return null; }
+    if (x.w.type === 'evsplash' || x.w.type === 'tksplash') { splashTick(hud, x, now); return null; }
     if (x.w.type === 'evbase') { play(x, 'u_wave', live ? S.wave : 0, now, [[0, 0], [WAVE_MS, 1]], -1); alive(hud, x, now); return null; }
     alive(hud, x, now);
     play(x, 'u_rip', live ? S.ripple : 0, now, [[0, 0], [RIPPLE_MS, 1]], -1);
@@ -369,4 +380,4 @@ Object.keys(ERAS).forEach((k) => {
     };
 });
 
-module.exports = { TYPES, PAGES, themes, create, update, tachUniform, token, live, side, turnSignal, restart, splashDue, busy, playing, saying, boot };
+module.exports = { TYPES, PAGES, themes, create, update, tachUniform, token, live, side, turnSignal, restart, splashDue, busy, playing, saying, boot, splashCreate, sweep, turnNow, needs };

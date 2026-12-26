@@ -1,8 +1,8 @@
 {
   "id": "sparner_cluster_themes",
   "title": "Sparner Cluster Themes",
-  "description": "Our own instrument cluster themes for iDrive 7. First set: four Evangelion-inspired designs (unofficial fan work)",
-  "version": "0.4.0",
+  "description": "Our own instrument cluster themes for iDrive 7. Four Evangelion-inspired designs (unofficial fan work), and Takumi, whose dial moves with the drive mode",
+  "version": "0.5.0",
   "autostart": true,
   "vendor": "custom",
   "loggingId": "SPCT",
@@ -43,7 +43,9 @@
     "eva.js",
     "eva_alerts.js",
     "eva_words.js",
-    "eva_shaders.js"
+    "eva_shaders.js",
+    "takumi.js",
+    "takumi_shaders.js"
   ],
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
@@ -161,6 +163,10 @@
         [
           "unit02",
           "Unit-02 (red)"
+        ],
+        [
+          "takumi",
+          "Takumi"
         ]
       ]
     },
@@ -195,6 +201,10 @@
         [
           "unit02",
           "Unit-02 (red)"
+        ],
+        [
+          "takumi",
+          "Takumi"
         ]
       ]
     },
@@ -223,6 +233,10 @@
         [
           "unit02",
           "Unit-02 (red)"
+        ],
+        [
+          "takumi",
+          "Takumi"
         ]
       ]
     },
@@ -251,6 +265,10 @@
         [
           "unit02",
           "Unit-02 (red)"
+        ],
+        [
+          "takumi",
+          "Takumi"
         ]
       ]
     },
@@ -326,9 +344,29 @@
     },
     {
       "key": "mapInTheme",
-      "label": "Phone map in the rev counter (Maps on cluster)",
+      "label": "Phone map on the cluster (Maps on cluster)",
       "type": "bool",
       "default": true
+    },
+    {
+      "key": "tkMap",
+      "label": "Takumi: the map shows by itself in",
+      "type": "choice",
+      "default": "comfort",
+      "options": [
+        [
+          "comfort",
+          "Comfort"
+        ],
+        [
+          "calm",
+          "Comfort and Eco Pro"
+        ],
+        [
+          "all",
+          "Every drive mode"
+        ]
+      ]
     },
     {
       "key": "bmwMap",

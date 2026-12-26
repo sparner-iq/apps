@@ -14,7 +14,7 @@ engine unit ──► kit/runtime/readonly-diag.js ──┘  │
 centre screen ◄── shared/page.js ◄── app.json (settings)
 ```
 
-The `eva` files are the Evangelion-inspired set. Another set of themes gets files of its own beside them, and the engine and the page stay shared.
+The `eva` files are the Evangelion-inspired set. `takumi.js` and `takumi_shaders.js` are Takumi, one theme that changes with the drive mode by itself; it takes its warnings, turn signals and start screen timing from `eva.js`. Another set of themes gets files of its own beside them, and the engine and the page stay shared.
 
 - `main.js` starts the drawing at power-up. The page on the centre screen is only for settings.
 - `hud.js` reads a layout from `hud/layouts/`, turns it into layers, and sends only what changed.
@@ -77,6 +77,9 @@ The simulator has no engine unit, so battery voltage, oil pressure and intake ai
 | The right panel's readings | `PAGES` in `shared/eva.js` | nothing |
 | Shapes and effects | `shared/eva_shaders.js` | `node tools/shader_budget.js` |
 | Start screen logo | a white and red PNG with a see-through background | `python3 tools/make_splash.py tools/logo/sparner_logo_white.png`, then `python3 tools/gen_eva.py` |
+| Takumi: positions, sizes, the dial's characters | `tools/gen_takumi.py` | `python3 tools/gen_takumi.py` |
+| Takumi: where the dial goes, how fast, what the stage shows | `shared/takumi.js` | `node test/takumi_test.js` |
+| Takumi: shapes and colours | `shared/takumi_shaders.js` | `node tools/shader_budget.js` |
 | The app's icon | `tools/make_logo.py` | `python3 tools/make_logo.py` |
 | Start value of a setting | `default` in `app.json` | nothing |
 | Previews on the Themes page | | `python3 tools/previews.py sparner_cluster_themes 8078` with the simulator running |
@@ -87,6 +90,7 @@ The simulator has no engine unit, so battery voltage, oil pressure and intake ai
 
 ```sh
 node test/eva_test.js            # prints "eva_test: ok"
+node test/takumi_test.js         # prints "takumi_test: ok"
 node tools/shader_budget.js      # ends with "no layer reaches a crash mark"
 ```
 
@@ -94,6 +98,7 @@ Before a release, run the test and the simulator on the car's Node version, with
 
 ```sh
 /path/to/node-v8.16.2/bin/node test/eva_test.js
+/path/to/node-v8.16.2/bin/node test/takumi_test.js
 BENCH_LAYER_CAP=8 BENCH_NODE=/path/to/node-v8.16.2/bin/node node bench/server.js sparner_cluster_themes
 ```
 

@@ -44,7 +44,15 @@ EVA_FONTS = [
     ('ev_num', 'BarlowCondensed-Bold.ttf', 32, DIGITS),
     ('ev_lab', 'BarlowCondensed-SemiBold.ttf', 25, UPPER + DIGITS + ' :%/.,-\u00b0'),
 ]
-FONTS = {'sparner_cluster_themes': EVA_FONTS}
+# Takumi's texts. Its dial's characters are one picture: tools/gen_takumi.py
+SAIRA = 'Saira.ttf'
+TAKUMI_FONTS = [
+    ('tk_val', SAIRA, 50, DIGITS + '.-+:', 0, [600, 80]),
+    ('tk_mid', SAIRA, 31, DIGITS + '.-+:', 0, [600, 80]),
+    ('tk_lab', SAIRA, 22, UPPER + DIGITS + ' :%/.,-\u00b0', 0, [500, 84]),
+    ('tk_msg', SAIRA, 27, UPPER + DIGITS + ' :%/.,-\u00b0', 0, [600, 85]),
+]
+FONTS = {'sparner_cluster_themes': EVA_FONTS + TAKUMI_FONTS}
 PAD = 2
 ATLAS_W = 1024
 

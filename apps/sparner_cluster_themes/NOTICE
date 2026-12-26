@@ -1,8 +1,8 @@
 Sparner Cluster Themes - third-party notices
 ============================================
 
-Unofficial fan work. Not affiliated with or endorsed by BMW, khara or anyone behind Neon Genesis Evangelion. No artwork,
-logos or fonts from the series are included; all graphics here are our own drawing code.
+Unofficial fan work. Not affiliated with or endorsed by BMW, Lexus, Toyota, khara or anyone behind Neon Genesis Evangelion. No
+artwork, logos or fonts of theirs are included; all graphics here are our own drawing code.
 
 1. The drawing engine (hud.js and the other shared files not named below) is from bimmer-lab/apps by way of
    jsbaughman/apps: MIT, Copyright (c) 2026 bimmer-lab. Changed: hooks for our themes (eva.js). It in turn has parts by:
@@ -18,7 +18,7 @@ logos or fonts from the series are included; all graphics here are our own drawi
    From https://github.com/robertnisipeanu/idrive-apps, as bimmer-lab/apps ships it. https://mozilla.org/MPL/2.0/
    Changed by Sparner: host() also passes the place of the turn card (marked in the file).
 
-4. Pre-rendered glyphs of Noto Serif JP (Google), Barlow Condensed (The Barlow Project Authors) and DSEG7 Classic
+4. Pre-rendered glyphs of Noto Serif JP (Google), Barlow Condensed (The Barlow Project Authors), Saira (The Saira Project Authors) and DSEG7 Classic
    (keshikan, Reserved Font Name "DSEG"), all under the SIL Open Font License 1.1, reproduced below.
 
 5. The Sparner name and logo (hud/pics/splash.json, tools/logo/) belong to Sparner and are not covered by the MIT licence.
@@ -29,6 +29,7 @@ here is our own and none of its theme code, artwork or fonts are used.
 ----------------------------------------------------------------------------------------------
 Copyright 2012 Google Inc. All Rights Reserved. (Noto Serif JP)
 Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)
 Copyright (c) 2017, keshikan (http://www.keshikan.net), with Reserved Font Name "DSEG"
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

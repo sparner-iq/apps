@@ -1,6 +1,6 @@
 # Requirements
 
-What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.4.0, December 2026.
+What the car needs, what a computer needs, and what Sparner Cluster Themes has to do. For version 0.5.0, December 2026.
 
 ## Car
 
@@ -18,7 +18,7 @@ What the car needs, what a computer needs, and what Sparner Cluster Themes has t
 | --- | --- | --- |
 | [MGU Store](https://github.com/robertnisipeanu/mgu-store) | current | Installing and updating |
 | cluster-render, from `robertnisipeanu/idrive-apps` | 0.9.2 or newer | Everything. **Install it yourself: our app doesn't pull it in** |
-| Maps on cluster, from `robertnisipeanu/idrive-apps` | 0.14.5 or newer (its `waze-on-cluster` part) | Only the phone map in the rev counter |
+| Maps on cluster, from `robertnisipeanu/idrive-apps` | 0.14.5 or newer (its `waze-on-cluster` part) | Only the phone map |
 | The same | 0.20.0 or newer, with cluster-render 0.11.0 | Only its turn card on that map |
 
 cluster-render 0.9.2 is what current Maps on cluster asks for. We haven't tried older ones.
@@ -54,7 +54,7 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 | 3 | Offer Evangelion-inspired designs without artwork, logos or fonts from the series | Done, four designs |
 | 4 | Show a Japanese status word that changes but never blinks | Simulator |
 | 5 | Change design with the drive mode | Simulator |
-| 6 | Show a map in the rev counter | Car |
+| 6 | Show a map in the rev counter, or beside it in Takumi | Car, Takumi simulator |
 | 7 | Show common warnings, each with its own switch | Simulator, 12 warnings |
 | 8 | Show the cold start and say when the engine is warm | Simulator |
 | 9 | Show the Sparner logo when the cluster starts, never while driving | Car, but interrupted in 0.2.4 and black in 0.3.0. The fix in 0.4.0 needs a car |
@@ -65,6 +65,7 @@ BMW's `oap-sdk` is **not** needed on the computer and must never be committed.
 | 14 | Draw nothing until the driver picks a theme | Test and simulator |
 | 15 | Fill the whole display, BMW's bottom strip too, except its warning lights and gear letter | Simulator |
 | 16 | React to turn signals, hazards, accelerating and braking, each kind with its own switch | Simulator, the turn signals' data has not been seen on a car |
+| 17 | Offer one theme for every drive mode, inspired by the Lexus LFA and LC 500 without their names, logos or artwork: the dial moves and turns white in Sport, and Eco Pro shows an eco animation | Simulator |
 
 ### Technical limits
 

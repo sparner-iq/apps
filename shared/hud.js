@@ -364,6 +364,7 @@ function picImage(w) {
 }
 const { paintCarTop, paintCarXray, paintHexaPanel } = require('./car_top');
 const shaders = require('./shaders');
+const takumi = require('./takumi');                 // Sparner Cluster Themes: Takumi, the dial that moves with the drive mode
 const eva = require('./eva');                       // Sparner Cluster Themes: the Evangelion-inspired themes
 const calibration = require('./calibration');
 const Car = require('./kit/car');
@@ -419,7 +420,7 @@ const SHIFT_NEAR = 60;           // rpm
 const SHIFT_MIN = 250;           // a shift that changes the revs by less than this, or by more than SHIFT_MOST, is left to the readings
 const SHIFT_MOST = 3500;
 const SHIFT_KMH = 15;            // only above this speed (a slipping torque converter below it)
-const SHIFT_DASH = { cdash: 1, ldash: 1, adash: 1, gdash: 1, rdash: 1, hdash: 1, gibase: 1, giface: 1, ropod: 1, notach: 1, pitach: 1, crtach: 1, potach: 1, pobars: 1, cotach: 1, sptach: 1, rttach: 1, evtach: 1 };   // dashes whose u_shift _tachTick sends
+const SHIFT_DASH = { cdash: 1, ldash: 1, adash: 1, gdash: 1, rdash: 1, hdash: 1, gibase: 1, giface: 1, ropod: 1, notach: 1, pitach: 1, crtach: 1, potach: 1, pobars: 1, cotach: 1, sptach: 1, rttach: 1, evtach: 1, tktach: 1 };   // dashes whose u_shift _tachTick sends
 const PULL_LOW = 0.2, PULL_RESET_MS = 4000, PULL_SHOW = 0.3;   // Vetro's peak boost: bar under which a pull ends, ms, bar to show from
 const REV_PEAK_DROP = 0.06, REV_PEAK_HOLD = 400, REV_PEAK_FADE = 1000, REV_PEAK_MIN = 0.45;   // Vetro's lit ladder: its peak mark
 const HEXA_PEAK_HOLD = 2500;
@@ -814,7 +815,7 @@ class HudApp {
             if (['hudLayout', 'inComfort', 'inSport', 'inEco', 'byMode'].indexOf(key) >= 0 && this.screen.yielded) this.screen.release();
             if (key === 'splash') eva.restart(this);                 // turned on: shown at once
             if (PLACE_KEYS.indexOf(key) >= 0) this._guard('place', () => this._place());
-            else if (LIVE_KEYS.indexOf(key) >= 0 || eva.live(key)) this.widgets.forEach((x) => { x.last = null; });
+            else if (LIVE_KEYS.indexOf(key) >= 0 || eva.live(key) || takumi.live(key)) this.widgets.forEach((x) => { x.last = null; });
             else if (LOOK_KEYS.indexOf(key) >= 0) this.widgets.forEach((x) => { if (!x.sheet && (/^[clgar]dash$/.test(x.w.type) || x.w.type === 'gibase' || x.w.type === 'robase')) this._dashLook(x); });
             else if (key !== 'demo') {
                 let soft = false;
@@ -1940,6 +1941,7 @@ class HudApp {
     demoLeft() { return this.demo.left(); }
     /** With "Change with the drive mode" on: Comfort then Sport, leaving out one whose layout is off (it would show nothing). */
     _demoModes() {
+        if (this.activeName === 'takumi') return ['comfort', 'sport'];         // it changes by itself
         if (this.setting('byMode') !== true) return [];
         return ['comfort', 'sport'].filter((m) => { const v = this.setting(MODE_KEY[m]); return v && v !== 'off'; });
     }
@@ -2468,6 +2470,7 @@ class HudApp {
                 if (tok.indexOf('temp:') === 0) { const c = Number(tok.slice(5)); return isNum(c) ? String(usT ? Math.round((c * 9 / 5 + 32) / 10) * 10 : Math.round(c)) : '--'; }   // gauge labels: °F to the 10
                 if (tok.indexOf('setup:') === 0) { const s = this._setup(); return s ? s[tok.slice(6)] || '' : '--'; }
                 if (tok.indexOf('signal:') === 0) { const v = this._raw(tok.slice(7)); return isNum(v) ? (Math.round(v * 10) / 10).toString() : '--'; }
+                { const v = takumi.token(this, tok); if (v !== null) return v; }
                 { const v = eva.token(this, tok); if (v !== null) return v; }
                 return '{{' + tok + '}}';
         }
@@ -2864,14 +2867,15 @@ class HudApp {
             c = this._clientAt(this._connOf(w));
             const base = { target: this.target, klass: w.class || 'content', z: w.z || 0, x: w.x, y: w.y, w: w.w, h: w.h };
             if (IMAGE_TYPES[w.type]) ref = c.image(Object.assign({ iw: w.w, ih: w.h }, w.type === 'nav' ? this._navImage(w) : picImage(w), base));
-            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, w.type === 'evsplash' ? { time_fps: 60 } : null, base));
+            else ref = c.effect(Object.assign({ fs: w.type === 'swatch' ? calibration.SWATCH : shaders[w.type] }, w.type === 'evsplash' || w.type === 'tksplash' ? { time_fps: 60 } : null, base));
             if (!ref) { this.log.warn('widget "' + w.id + '": layer refused'); return; }
             this.placed.push({ c, ref, x: w.x, y: w.y, w: w.w, h: w.h });
         }
         const x = { w, ref, c, ci: sheet ? sheet.ci : this._connOf(w), sheet: sheet || null, last: null, lastPaint: 0, px: null };
         this.widgets.set(w.id, x);
         const t = this.theme;
-        if (eva.TYPES[w.type]) eva.create(this, x);
+        if (takumi.TYPES[w.type]) takumi.create(this, x);
+        else if (eva.TYPES[w.type]) eva.create(this, x);
         else if (w.type === 'atext') {
             const a = this._atlas(w.font, x.ci);
             x.atlas = a;
@@ -3973,6 +3977,7 @@ class HudApp {
         if (sw === '!media') return !this._mediaOn();
         if (sw === 'ringMap') return this.setting('ringMap') === true;
         if (sw === '!ringMap') return this.setting('ringMap') !== true;
+        if (typeof sw === 'string' && sw.indexOf('tk=') === 0) return takumi.shows(this, sw.slice(3));     // Takumi's stage shows that view
         if (sw === 'mapUp') return this.setting('mapUp') === true;
         if (sw === '!mapUp') return this.setting('mapUp') !== true;
         return true;
@@ -4067,6 +4072,7 @@ class HudApp {
 
     _tachUniform(x) {
         const w = x.w, rpm = this._raw('rpm'), f = (max) => (isNum(rpm) ? Math.round(Math.min(1, Math.max(0, rpm / max)) * 2000) / 2000 : 0);
+        if (takumi.TYPES[w.type]) return takumi.tachUniform(this, x);
         if (w.type === 'evtach' || w.type === 'evsplash' || w.type === 'evbase') return eva.tachUniform(this, x);
         if (w.type === 'cdash') { const T = w.tach; return ['u_tachA', [T[4], T[5], T[6], f(T[6] * 1000)]]; }
         if (w.type === 'ldash') { const A = w.arc; return ['u_arcA', [A[4], A[5], A[6], f(A[7] * 1000)]]; }
@@ -4255,6 +4261,7 @@ class HudApp {
 
     _update(x, now, force) {
         const w = x.w.alt ? this._alt(x.w) : x.w;       // "alt": other content in the same box (the BC view)
+        if (takumi.TYPES[w.type]) { takumi.update(this, x, now); return; }
         if (eva.TYPES[w.type]) { eva.update(this, x, now, force); return; }
         if (w.type === 'atext') {
             if (!force && now - x.lastPaint < (w.rate || TEXT_MS)) return;
@@ -4288,6 +4295,7 @@ class HudApp {
             let s = (w.navHide && this.navShown) || smartTemps.hidden(this, w) || !this._shownNow(w) ? '' : this._resolve(w.text);   // nav turn showing / "showWhen"
             let role = w.color || 'fg';
             if (w.colorBy === 'verdict' && this.score.last) role = VERDICT[this.score.last.verdict] || role;
+            if (w.colorBy === 'message' || w.colorBy === 'eco') role = takumi.role(this, w.colorBy);
             if (w.near && this._nearMark(w.near[0]) === w.near[1]) role = w.nearColor || 'fg';
             // a readout slot goes red / blue at the shift point only while it shows engine speed or the shift point
             const shiftish = !w.slot || ['rpm', 'shiftAt'].indexOf((this.slotSensor(this.activeName, w.slot, this.layoutSlots) || {}).id) >= 0;

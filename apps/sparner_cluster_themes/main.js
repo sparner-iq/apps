@@ -63,16 +63,17 @@ mgu.run({
         if (!hud) return;
         new Page(ctx, hud, {
             title: ctx.spec.title, what: 'cluster',
-            look: { name: 'Themes', style: 'hero', tags: { magi: 'orange · command centre', unit01: 'purple · neon green', unit00: 'blue · white', unit02: 'red · amber' } },
+            look: { name: 'Themes', style: 'hero', tags: { magi: 'orange · command centre', unit01: 'purple · neon green', unit00: 'blue · white', unit02: 'red · amber', takumi: 'moves with the drive mode' }, every: ['takumi'] },
             tabs: ['look', 'map', 'alerts', 'settings'],
             alerts,
             map: {
-                phone: 'Phone map in the rev counter',
-                bmw: 'BMW\'s own map in the rev counter',
+                phone: 'Phone map on the cluster',
+                bmw: 'BMW\'s own map in the rev counter (not in Takumi)',
+                pick: ['In Takumi it shows by itself in', 'tkMap'],
                 notes: [
                     'Phone map: the CarPlay or Android Auto map of Maps on cluster (robertnisipeanu/idrive-apps, 0.14.5 or newer)',
-                    'shows inside the rev counter while the phone sends it. The gear moves to its foot. Maps on cluster\'s turn card',
-                    'needs version 0.20.0.',
+                    'shows while the phone sends it: inside the rev counter, or in Takumi beside it, where the dial moves aside for it.',
+                    'In Takumi the BC button on the stalk brings the map up or puts it away. The turn card needs version 0.20.0.',
                     'BMW\'s own map: set the cluster\'s central display area to Map view first.',
                 ],
             },

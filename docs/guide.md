@@ -37,11 +37,11 @@ After that the theme starts with the car. The app only has to be opened to chang
 
 | Setting | Choices | At first |
 | --- | --- | --- |
-| Theme (when not by drive mode) | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Off (BMW's own cluster) |
+| Theme (when not by drive mode) | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) / Takumi | Off (BMW's own cluster) |
 | Change with SPORT / COMFORT / ECO PRO | On, Off | Off |
-| In Comfort | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | MAGI (orange) |
-| In Sport | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-01 (purple and green) |
-| In Eco Pro | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) | Unit-00 (blue and white) |
+| In Comfort | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) / Takumi | MAGI (orange) |
+| In Sport | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) / Takumi | Unit-01 (purple and green) |
+| In Eco Pro | Off (BMW's own cluster) / MAGI (orange) / Unit-01 (purple and green) / Unit-00 (blue and white) / Unit-02 (red) / Takumi | Unit-00 (blue and white) |
 | Sparner start screen | On, Off | On |
 | Effects | Full (waves, glow, start animation) / Calm | Full (waves, glow, start animation) |
 | Turn signal and hazard effects | On, Off | On |
@@ -50,6 +50,8 @@ After that the theme starts with the car. The app only has to be opened to chang
 | Right panel starts on | Oil, water, boost / Intake, oil pressure, battery / G forces, 0-100 time | Oil, water, boost |
 | Leave BMW's bottom strip clear | On, Off | Off |
 | Cover BMW's gear letter too | On, Off | Off |
+
+**Takumi in every drive mode:** leave **Change with SPORT / COMFORT / ECO PRO** off and pick Takumi, or, with it on, tap Takumi and answer **Every drive mode**. Set for one mode only, its dial can't move from one look to the next.
 
 **Effects** on Calm also turns off the accelerating and braking effects. The turn signal effects have only their own switch.
 
@@ -61,8 +63,11 @@ After that the theme starts with the car. The app only has to be opened to chang
 
 | Setting | Choices | At first |
 | --- | --- | --- |
-| Phone map in the rev counter (Maps on cluster) | On, Off | On |
+| Phone map on the cluster (Maps on cluster) | On, Off | On |
+| Takumi: the map shows by itself in | Comfort / Comfort and Eco Pro / Every drive mode | Comfort |
 | BMW's own map in the rev counter | On, Off | Off |
+
+Takumi doesn't show BMW's own map, only the phone's.
 
 ### Rev counter
 

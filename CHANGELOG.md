@@ -2,6 +2,19 @@
 
 ## Sparner Cluster Themes
 
+### 0.5.0, 26 December 2026
+
+Checked in the simulator only.
+
+- New theme **Takumi**, inspired by the moving rev counters of Japanese sports cars. One theme for every drive mode:
+  - Comfort: a black dial in the middle
+  - Sport: the dial moves right and turns white, its scale turns until the red zone is near the top, and the face goes red near the redline. Beside it a G ball, boost, power, torque and 0-100
+  - Eco Pro: the dial moves left, and a leaf fills with an eco score, blue while coasting and amber when the driving costs fuel
+- Takumi shows the phone map beside the dial. New setting **Takumi: the map shows by itself in**; the BC button on the left stalk shows or hides it
+- Takumi has its own Sparner start screen
+- Picking Takumi while the themes change with the drive mode asks whether to use it in all three
+- The Evangelion-inspired themes look the same as before
+
 ### 0.4.0, 23 December 2026
 
 Checked in the simulator only.

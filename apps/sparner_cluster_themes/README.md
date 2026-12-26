@@ -2,9 +2,9 @@
 
 ![Start screen](../../docs/images/splash.png)
 
-Redraws the whole iDrive 7 instrument cluster. The first set is four Evangelion-inspired designs. Unofficial fan work, with no artwork, logos or fonts from the series.
+Redraws the whole iDrive 7 instrument cluster. It has four Evangelion-inspired designs, and Takumi, whose dial moves with the drive mode. Unofficial fan work, with no artwork, logos or fonts from the series or from any car maker.
 
-**An early version: 0.3.0 ran on one car, 0.4.0 only in the simulator so far. Try it parked first, and check that BMW's warning lights stay visible.**
+**An early version: 0.3.0 ran on one car, 0.5.0 only in the simulator so far. Try it parked first, and check that BMW's warning lights stay visible.**
 
 After installing, BMW's own cluster stays until you pick a theme on the **Themes** page.
 
@@ -13,6 +13,26 @@ After installing, BMW's own cluster stays until you pick a theme on the **Themes
 | ![MAGI](../../docs/images/magi.png) | ![Unit-01](../../docs/images/unit01.png) |
 | **Unit-00** | **Unit-02** |
 | ![Unit-00](../../docs/images/unit00.png) | ![Unit-02](../../docs/images/unit02.png) |
+
+## Takumi
+
+One theme for every drive mode, with a dial that moves from one look to the next.
+
+| Comfort | Sport |
+| --- | --- |
+| ![Takumi in Comfort](../../docs/images/takumi-comfort.png) | ![Takumi in Sport](../../docs/images/takumi-sport.png) |
+| **Eco Pro** | **With the map** |
+| ![Takumi in Eco Pro](../../docs/images/takumi-eco.png) | ![Takumi with the map](../../docs/images/takumi-map.png) |
+
+- **Comfort:** a black dial in the middle.
+- **Sport:** the dial moves right and turns white, and its scale turns until the red zone is near the top. Beside it: G ball, boost, power, torque and 0-100. The whole face goes red near the redline.
+- **Eco Pro:** the dial moves left. A leaf fills with an eco score, blue while coasting, amber with EASE OFF when the driving costs fuel. The score is our own estimate, not BMW's.
+- **Map:** the phone map fades in beside the dial, in Comfort at first. A setting adds the other modes, and the BC button on the left stalk shows or hides it until the drive mode changes. BMW's own map doesn't show in Takumi.
+- **Everywhere:** warnings, cold start and hazard lights show as text at the bottom left, and turn signals as amber light along the lines beside the dial.
+
+**To use it:** leave **Change with SPORT / COMFORT / ECO PRO** off and pick Takumi. With it on, tap Takumi and answer **Every drive mode**.
+
+The sections below describe the Evangelion-inspired designs. The warnings and their limits are the same in Takumi.
 
 ## What it shows
 

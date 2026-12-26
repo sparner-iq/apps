@@ -87,7 +87,7 @@ const TYPES = {
     deco: [],
     nav: [],
 };
-Object.assign(TYPES, require('./eva').TYPES);
+Object.assign(TYPES, require('./eva').TYPES, require('./takumi').TYPES);
 const CLASSES = ['ambient', 'content', 'overlay', 'alert'];
 
 class Layouts {

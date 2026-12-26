@@ -119,7 +119,21 @@ class Page {
      * the screen (the other app steps aside), Cancel changes nothing. Any pick here ends our own stepping aside.
      */
     chooseLayout(key, v) {
-        const scr = this.hud.screen;
+        const scr = this.hud.screen, every = this.cfg.look.every || [];
+        // cfg.look.every: themes with a look of their own for each drive mode; while the themes change with the mode, ask
+        // whether it goes on all three (then it moves from one look to the next) or only on this one
+        if (this.get('byMode') === true && every.indexOf(v) >= 0 && !this.asked && MODES.some((m) => m[0] !== key && this.get(m[0]) !== v)) {
+            const pick = (keys) => () => { this.asked = true; keys.forEach((k) => this.chooseLayout(k, v)); this.asked = false; };
+            this.confirm = {
+                title: 'Show ' + this.layoutName(v) + ' in every drive mode?',
+                lines: ['It has its own look for Comfort, Sport and Eco Pro, and moves', 'from one to the next when it is set in all three.'],
+                yes: 'Every drive mode', run: pick(MODES.map((m) => m[0]).concat(key === 'hudLayout' ? [key] : [])),
+                // 'hudLayout' here: the car has not said its drive mode yet
+                no: key === 'hudLayout' ? 'Only for now' : 'Only ' + MODES.find((m) => m[0] === key)[1], runNo: pick([key]),
+            };
+            this.kick();
+            return;
+        }
         if (v === 'off' || !scr || !scr.otherOn()) {
             if (scr) scr.release();
             this.set(key, v);
@@ -480,6 +494,7 @@ class Page {
         y += 54;
         if (own) {
             y = this.toggleRow(cv, CX, y, w, own.bmw, 'bmwMap');
+            if (own.pick) { this.pickRow(cv, CX, y, w, own.pick[0], own.pick[1], (v) => this.optLabel(own.pick[1], v), 52); y += 60; }
             note(cv, CX, y + 26, own.notes);
             return;
         }
@@ -851,10 +866,10 @@ class Page {
         cv.roundRect(yx, by, yw, bh, bh / 2, C.blue);
         cv.text(q.yes, yx + yw / 2, by + 33, 18, '#ffffff', { align: 'center', font: 'bold', literal: true });
         cv.target(yx, by, yw, bh, () => { this.confirm = null; q.run(); this.kick(); }, 'confirm:yes', bh / 2);
-        const nw = 150, nx = yx - 16 - nw;
+        const no = q.no || 'Cancel', nw = Math.max(150, cv.textWidth(no, 18, { font: 'bold', literal: true }) + 56), nx = yx - 16 - nw;
         cv.roundRect(nx, by, nw, bh, bh / 2, '#ffffff14');
-        cv.text('Cancel', nx + nw / 2, by + 33, 18, C.text, { align: 'center', font: 'bold', literal: true });
-        cv.target(nx, by, nw, bh, close, 'confirm:no', bh / 2);
+        cv.text(no, nx + nw / 2, by + 33, 18, C.text, { align: 'center', font: 'bold', literal: true });
+        cv.target(nx, by, nw, bh, q.runNo ? () => { this.confirm = null; q.runNo(); this.kick(); } : close, 'confirm:no', bh / 2);
         cv.target(0, 36, W, bottom, close, 'confirm:close');
     }
 }
